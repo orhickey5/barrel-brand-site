@@ -1,79 +1,86 @@
 ---
-// Scroll-driven illustration: a wine barrel comes apart (hoops, staves, head)
-// and is rebuilt carrying the Shoreline brand. All geometry is generated here.
+// "The Craft" — a traditional French-oak wine barrel that comes apart
+// (head, galvanized hoops, staves) and is rebuilt carrying the Shoreline brand
+// as you scroll. All geometry is generated at build time.
 
-const CX = 450, Y_TOP = 270, Y_BOT = 740, H = Y_BOT - Y_TOP;
-const N = 12; // visible staves
-const hw = (y: number) => 152 + 40 * Math.sin((Math.PI * (y - Y_TOP)) / H); // barrel half-width (bulge)
-const ry = (y: number) => 0.2 * hw(y); // ellipse depth for horizontal circles
-const pt = (thetaDeg: number, y: number) => {
-  const t = (thetaDeg * Math.PI) / 180;
-  return [CX + hw(y) * Math.sin(t), y + ry(y) * Math.cos(t)] as const;
-};
+const CX = 450, Y_TOP = 232, Y_BOT = 752, H = Y_BOT - Y_TOP, MID = (Y_TOP + Y_BOT) / 2;
+const HE = 140, HB = 190; // half-width at the heads / at the bilge (Bordeaux proportions)
+const hw = (y: number) => { const u = (y - MID) / (H / 2); return HE + (HB - HE) * (1 - u * u); };
+const ry = (y: number) => 0.19 * hw(y); // perspective depth of horizontal circles
+const rad = (d: number) => (d * Math.PI) / 180;
+const pt = (deg: number, y: number) => [CX + hw(y) * Math.sin(rad(deg)), y + ry(y) * Math.cos(rad(deg))] as const;
 const f = (n: number) => n.toFixed(1);
+const poly = (pts: readonly (readonly [number, number])[]) => pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L');
+// deterministic pseudo-random so every build looks the same
+const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-// ── Staves ──
-const GAP = 0.7;
+// lighting: key light from the front-left
+const light = (deg: number) => 0.18 + 0.82 * Math.max(0, Math.cos(rad(deg + 28))) ** 1.15;
+const oak = (l: number, j: number) => `hsl(${(31 + (rnd(j) - 0.5) * 4).toFixed(1)}, ${(44 + rnd(j + 9) * 8).toFixed(1)}%, ${(22 + l * 42 + (rnd(j + 3) - 0.5) * 4).toFixed(1)}%)`;
+
+// ── Staves (14 visible) ──
+const N = 14, GAP = 0.45;
+const ys = Array.from({ length: 33 }, (_, k) => Y_TOP + (H * k) / 32);
 const staves = Array.from({ length: N }, (_, i) => {
   const a = -90 + (180 / N) * i + GAP / 2;
   const b = -90 + (180 / N) * (i + 1) - GAP / 2;
-  const mid = (a + b) / 2;
-  const ys = Array.from({ length: 25 }, (_, k) => Y_TOP + (H * k) / 24);
-  const left = ys.map((y) => pt(a, y));
-  const right = ys.map((y) => pt(b, y)).reverse();
-  const arc = (y: number, from: number, to: number) =>
-    Array.from({ length: 6 }, (_, k) => pt(from + ((to - from) * k) / 5, y));
-  const pts = [...left, ...arc(Y_BOT, a, b).slice(1), ...right.slice(1), ...arc(Y_TOP, b, a).slice(1, -1)];
-  const d = 'M' + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z';
-  // grain lines inside the stave
-  const grains = [0.28, 0.55, 0.8].map((fr) => {
-    const th = a + (b - a) * fr;
-    return 'M' + ys.map((y, k) => { const [x, yy] = pt(th + Math.sin(k * 0.9 + i) * 0.6, y); return `${f(x)} ${f(yy)}`; }).join('L');
+  const m = (a + b) / 2;
+  const arc = (y: number, from: number, to: number) => Array.from({ length: 7 }, (_, k) => pt(from + ((to - from) * k) / 6, y));
+  const outline = [...ys.map((y) => pt(a, y)), ...arc(Y_BOT, a, b).slice(1), ...ys.map((y) => pt(b, y)).reverse().slice(1), ...arc(Y_TOP, b, a).slice(1, -1)];
+  const grains = Array.from({ length: 9 }, (_, g) => {
+    const fr = 0.08 + (g / 8) * 0.84 + (rnd(i * 13 + g) - 0.5) * 0.06;
+    const amp = 0.25 + rnd(i * 7 + g) * 0.5, ph = rnd(i + g * 3) * 6;
+    const th = (k: number) => a + (b - a) * fr + Math.sin(k * 0.55 + ph) * amp;
+    return { d: 'M' + poly(ys.map((y, k) => pt(th(k), y))), o: (0.1 + rnd(i * 5 + g) * 0.22).toFixed(2), w: (0.7 + rnd(g + i) * 0.9).toFixed(2) };
   });
-  const s = Math.sin((mid * Math.PI) / 180);
-  const light = Math.cos(((mid + 25) * Math.PI) / 180); // lit from front-left
-  const [mx, my] = pt(mid, Y_TOP + H / 2);
+  const s = Math.sin(rad(m));
+  const [cx, cy] = pt(m, MID);
   return {
-    i, d, grains,
-    fill: `hsl(${27 + (i % 3)}, ${48 + (i % 2) * 6}%, ${30 + light * 24}%)`,
-    cx: mx, cy: my,
-    dx: s * 250 + (Math.abs(s) < 0.2 ? (i % 2 ? 26 : -26) : 0),
-    dy: (i % 2 ? -1 : 1) * (18 + (1 - Math.abs(s)) * 34),
-    rot: s * 16 + (i % 2 ? 3 : -3),
+    i, d: 'M' + poly(outline) + 'Z', grains,
+    c1: oak(light(a), i), c2: oak(light(b), i + 0.5),
+    cx, cy,
+    dx: s * 235 + (Math.abs(s) < 0.15 ? (i % 2 ? 22 : -22) : 0),
+    dy: (i % 2 ? -1 : 1) * (14 + (1 - Math.abs(s)) * 30),
+    rot: s * 14 + (i % 2 ? 2.5 : -2.5),
   };
 });
 
-// ── Hoops ──
-const hoopYs = [Y_TOP + 26, Y_TOP + 120, Y_BOT - 140, Y_BOT - 48];
-const hoopMove = [
-  { dy: -200, rot: -7, dx: -30 },
-  { dy: -110, rot: 5, dx: 40 },
-  { dy: 110, rot: -5, dx: -40 },
-  { dy: 190, rot: 7, dx: 30 },
+// ── Galvanized hoops: chime, quarter and bilge on each half ──
+const hoopDefs = [
+  { y: Y_TOP + 8, t: 13, dy: -170, dx: -40, rot: -8 },
+  { y: Y_TOP + 58, t: 15, dy: -110, dx: 46, rot: 6 },
+  { y: MID - 112, t: 17, dy: -52, dx: -30, rot: -4 },
+  { y: MID + 92, t: 17, dy: 52, dx: 30, rot: 4 },
+  { y: Y_BOT - 76, t: 15, dy: 110, dx: -46, rot: -6 },
+  { y: Y_BOT - 24, t: 13, dy: 160, dx: 40, rot: 8 },
 ];
-const hoops = hoopYs.map((y, k) => {
-  const t = 22;
-  const top = Array.from({ length: 31 }, (_, j) => pt(-90 + j * 6, y));
-  const bot = Array.from({ length: 31 }, (_, j) => pt(90 - j * 6, y + t));
-  const d = 'M' + [...top, ...bot].map(([x, yy]) => `${f(x)} ${f(yy)}`).join('L') + 'Z';
-  const rivets = [-70, -45, -20, 5, 30, 55, 78].map((th) => pt(th, y + t / 2));
-  const [hx, hy] = pt(0, y + t / 2);
-  return { d, rivets, cx: hx, cy: hy, ...hoopMove[k] };
+const hoops = hoopDefs.map((h, k) => {
+  const top = Array.from({ length: 37 }, (_, j) => pt(-90 + j * 5, h.y));
+  const bot = Array.from({ length: 37 }, (_, j) => pt(90 - j * 5, h.y + h.t));
+  const shine = Array.from({ length: 37 }, (_, j) => pt(-90 + j * 5, h.y + h.t * 0.32));
+  const seam = [-38, 24, 56, -58, 34, -20][k]; // rivet seam position (front-facing)
+  const [s1x, s1y] = pt(seam, h.y), [s2x, s2y] = pt(seam, h.y + h.t);
+  const rivets = [seam - 4, seam + 4].map((th) => pt(th, h.y + h.t / 2));
+  const [cx, cy] = pt(0, h.y + h.t / 2);
+  return { d: 'M' + poly([...top, ...bot]) + 'Z', shine: 'M' + poly(shine), seam: `M${f(s1x)} ${f(s1y)}L${f(s2x)} ${f(s2y)}`, rivets, cx, cy, dx: h.dx, dy: h.dy, rot: h.rot };
 });
 
-// ── Head (top lid) ──
-const headRx = hw(Y_TOP) - 4, headRy = ry(Y_TOP) - 1;
-const boards = [-0.6, -0.2, 0.2, 0.6].map((fr) => {
-  const x = CX + headRx * fr;
-  const h = headRy * Math.sqrt(1 - fr * fr);
-  return `M${f(x)} ${f(Y_TOP - h + 3)}L${f(x)} ${f(Y_TOP + h - 3)}`;
+// ── Head (recessed inside the chime) ──
+const RX = hw(Y_TOP), RY = ry(Y_TOP);
+const headRx = RX - 13, headRy = RY - 3, headY = Y_TOP + 6;
+const boards = [-0.62, -0.3, 0.02, 0.34, 0.64].map((fr) => {
+  const x = CX + headRx * fr, h = headRy * Math.sqrt(1 - fr * fr);
+  return `M${f(x)} ${f(headY - h + 2)}L${f(x)} ${f(headY + h - 2)}`;
 });
+
+// ── Bung hole on the bilge (centre of the stave just right of centre) ──
+const bungDeg = 90 / N, [bungX, bungY] = pt(bungDeg, MID + 52);
 
 const steps = [
-  { k: 'It starts with a story', h: 'Every barrel arrives with a past', p: 'Years of aging fine wine and whiskey give each oak barrel its color, char and character. No two are the same.' },
-  { k: 'Taken apart', h: 'Hoop by hoop, stave by stave', p: 'We carefully break each barrel down, saving every hoop, stave and head so nothing goes to waste.' },
-  { k: 'Shaped by hand', h: 'Sanded, cut & engraved', p: 'Each piece is cleaned, sanded and shaped, then engraved with your name, your town or your story.' },
-  { k: 'Rebuilt for you', h: 'A new life, made to last', p: 'Reassembled, sealed and finished by hand on Long Island, ready for your home, bar or backyard.' },
+  { h: 'Every barrel arrives with a past', p: 'Years of aging fine wine in French oak give each barrel its color, its stains and its character. No two are alike.' },
+  { h: 'Hoop by hoop, stave by stave', p: 'We carefully take each barrel apart, saving every hoop, stave and head so nothing goes to waste.' },
+  { h: 'Sanded, shaped & engraved', p: 'Each piece is cleaned, sanded and shaped by hand, then engraved with your name, your town or your story.' },
+  { h: 'Rebuilt for a new life', p: 'Reassembled, sealed and finished on Long Island, ready for your home, your bar or your backyard.' },
 ];
 ---
 <section class="bx" id="barrel-explode" aria-label="How a Shoreline piece is made">
@@ -83,85 +90,133 @@ const steps = [
         <span class="eyebrow">The Craft</span>
         <div class="bx-steps">
           {steps.map((s, i) => (
-            <div class:list={['bx-step', i === 0 && 'is-active']} data-step={i}>
+            <div class:list={['bx-step', i === 0 && 'is-active']}>
               <span class="bx-num">0{i + 1} <i>/ 04</i></span>
               <h2>{s.h}</h2>
               <p>{s.p}</p>
-              <small>{s.k}</small>
             </div>
           ))}
         </div>
         <div class="bx-progress" aria-hidden="true">
           {steps.map((_, i) => <button type="button" tabindex="-1" data-jump={i}><span></span></button>)}
         </div>
-        <p class="bx-hint" aria-hidden="true">Keep scrolling <span>↓</span></p>
       </div>
 
       <div class="bx-art">
-        <svg viewBox="0 0 900 900" role="img" aria-label="Illustration of a wine barrel separating into its hoops, staves and head, then reassembling with the Shoreline Barrel Co. brand">
+        <svg viewBox="0 0 900 900" role="img" aria-label="Illustration of a French oak wine barrel separating into its head, galvanized hoops and staves, then reassembling with the Shoreline Barrel Co. brand">
           <defs>
-            <linearGradient id="bx-metal" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#6b6f73" /><stop offset=".45" stop-color="#3a3d40" /><stop offset="1" stop-color="#25272a" />
+            {staves.map((s) => (
+              <linearGradient id={`bx-g${s.i}`} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color={s.c1} /><stop offset="1" stop-color={s.c2} />
+              </linearGradient>
+            ))}
+            <!-- ends of the barrel curve away: darker top & bottom, soft sheen at the bilge -->
+            <linearGradient id="bx-vshade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1a0c05" stop-opacity=".55" />
+              <stop offset=".1" stop-color="#1a0c05" stop-opacity=".12" />
+              <stop offset=".45" stop-color="#fff3df" stop-opacity=".08" />
+              <stop offset=".55" stop-color="#fff3df" stop-opacity=".08" />
+              <stop offset=".9" stop-color="#1a0c05" stop-opacity=".18" />
+              <stop offset="1" stop-color="#1a0c05" stop-opacity=".6" />
             </linearGradient>
-            <linearGradient id="bx-shade" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#000" stop-opacity=".18" /><stop offset=".5" stop-color="#fff" stop-opacity=".07" /><stop offset="1" stop-color="#000" stop-opacity=".22" />
+            <linearGradient id="bx-steel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d9dde0" /><stop offset=".35" stop-color="#9ea5ab" /><stop offset=".7" stop-color="#6d747a" /><stop offset="1" stop-color="#4a5056" />
             </linearGradient>
-            <radialGradient id="bx-head" cx=".45" cy=".4" r=".7">
-              <stop offset="0" stop-color="#c99055" /><stop offset="1" stop-color="#8a5a2c" />
+            <linearGradient id="bx-steel-shade" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#0d1114" stop-opacity=".7" /><stop offset=".22" stop-color="#0d1114" stop-opacity=".05" />
+              <stop offset=".55" stop-color="#0d1114" stop-opacity="0" /><stop offset="1" stop-color="#0d1114" stop-opacity=".75" />
+            </linearGradient>
+            <radialGradient id="bx-head" cx=".42" cy=".38" r=".75">
+              <stop offset="0" stop-color="#cf9f6c" /><stop offset=".7" stop-color="#a87446" /><stop offset="1" stop-color="#7d5130" />
             </radialGradient>
             <radialGradient id="bx-floor" cx=".5" cy=".5" r=".5">
-              <stop offset="0" stop-color="#000" stop-opacity=".45" /><stop offset="1" stop-color="#000" stop-opacity="0" />
+              <stop offset="0" stop-color="#000" stop-opacity=".5" /><stop offset="1" stop-color="#000" stop-opacity="0" />
             </radialGradient>
-            <!-- brand marks, sliced across the staves -->
-            <g id="bx-stamp-old">
-              <ellipse cx={CX} cy="540" rx="92" ry="52" fill="none" stroke="#3b200c" stroke-width="4" opacity=".75" />
-              <text x={CX} y="527" text-anchor="middle" class="bx-t-old" font-size="22">NAPA VALLEY</text>
-              <text x={CX} y="557" text-anchor="middle" class="bx-t-old" font-size="16">CABERNET · 2019</text>
+
+            <linearGradient id="bx-stain-top" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5e1428" stop-opacity=".55" /><stop offset=".45" stop-color="#5e1428" stop-opacity=".22" /><stop offset="1" stop-color="#5e1428" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="bx-stain-bot" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5e1428" stop-opacity="0" /><stop offset="1" stop-color="#5e1428" stop-opacity=".3" />
+            </linearGradient>
+            <!-- red-wine staining: around the bung, drips, and the top chime -->
+            <g id="bx-stain" fill="#5e1428">
+              <ellipse cx={f(bungX)} cy={f(bungY)} rx="58" ry="40" opacity=".32" />
+              <ellipse cx={f(bungX + 6)} cy={f(bungY + 6)} rx="30" ry="22" opacity=".35" />
+              <path d={`M${f(bungX - 18)} ${f(bungY + 20)} q4 60 -2 120 q8 8 10 -6 q-2 -50 6 -110z`} opacity=".3" />
+              <path d={`M${f(bungX + 26)} ${f(bungY + 16)} q3 34 -1 70 q6 6 8 -4 q-1 -30 4 -64z`} opacity=".26" />
+              <rect x="200" y={Y_TOP - 10} width="500" height="90" fill="url(#bx-stain-top)" />
+              <rect x="200" y={Y_BOT - 60} width="500" height="70" fill="url(#bx-stain-bot)" />
             </g>
+            <!-- original cooperage brand -->
+            <g id="bx-stamp-old" fill="#3a1d0c" opacity=".78">
+              <ellipse cx={CX} cy={MID - 8} rx="96" ry="42" fill="none" stroke="#3a1d0c" stroke-width="3" />
+              <text x={CX} y={MID - 14} text-anchor="middle" class="bx-t-old" font-size="19">TONNELLERIE</text>
+              <text x={CX} y={MID + 10} text-anchor="middle" class="bx-t-old" font-size="13">CHÊNE FRANÇAIS · 225 L</text>
+              <text x={CX} y={MID - 34} text-anchor="middle" class="bx-t-old" font-size="11">BORDEAUX</text>
+            </g>
+            <!-- Shoreline brand -->
             <g id="bx-stamp-new">
-              <text x={CX} y="518" text-anchor="middle" class="bx-t-new" font-size="46">SHORELINE</text>
-              <path d={`M${CX - 110} 538 C ${CX - 55} 526, ${CX - 18} 550, ${CX + 28} 538 S ${CX + 92} 526, ${CX + 110} 538`} fill="none" stroke="#f3ead9" stroke-width="4" stroke-linecap="round" />
-              <text x={CX} y="572" text-anchor="middle" class="bx-t-new2" font-size="18">BARREL CO. · EST. 2026</text>
-              <text x={CX} y="596" text-anchor="middle" class="bx-t-new2" font-size="14">LONG ISLAND, NY</text>
+              <text x={CX} y={MID - 6} text-anchor="middle" class="bx-t-new" font-size="42">SHORELINE</text>
+              <path d={`M${CX - 100} ${MID + 12} C ${CX - 50} ${MID}, ${CX - 16} ${MID + 24}, ${CX + 26} ${MID + 12} S ${CX + 86} ${MID}, ${CX + 100} ${MID + 12}`} fill="none" stroke="#f6eedf" stroke-width="3.5" stroke-linecap="round" />
+              <text x={CX} y={MID + 38} text-anchor="middle" class="bx-t-new2" font-size="15">BARREL CO. · EST. 2026</text>
             </g>
-            {staves.map((s) => <clipPath id={`bx-clip-${s.i}`}><path d={s.d} /></clipPath>)}
+            {staves.map((s) => <clipPath id={`bx-c${s.i}`}><path d={s.d} /></clipPath>)}
           </defs>
 
-          <ellipse class="bx-floor" cx={CX} cy={Y_BOT + 30} rx="240" ry="34" fill="url(#bx-floor)" />
+          <ellipse class="bx-floor" cx={CX} cy={Y_BOT + 26} rx="235" ry="30" fill="url(#bx-floor)" />
+
+          <!-- chime rim (end grain) + interior, visible only while assembled -->
+          <g class="bx-rim">
+            <ellipse cx={CX} cy={Y_TOP} rx={f(RX)} ry={f(RY)} fill="#b88b5d" stroke="#3a2010" stroke-width="1.5" />
+            <ellipse cx={CX} cy={Y_TOP + 2} rx={f(RX - 9)} ry={f(RY - 2.5)} fill="#2a150a" />
+          </g>
 
           <g class="bx-staves">
             {staves.map((s) => (
               <g class="bx-part" data-dx={f(s.dx)} data-dy={f(s.dy)} data-rot={f(s.rot)} data-cx={f(s.cx)} data-cy={f(s.cy)}>
-                <path d={s.d} fill={s.fill} />
-                {s.grains.map((g) => <path d={g} fill="none" stroke="#2a1608" stroke-opacity=".22" stroke-width="1.2" clip-path={`url(#bx-clip-${s.i})`} />)}
-                <path d={s.d} fill="url(#bx-shade)" />
-                <use href="#bx-stamp-old" class="bx-old" clip-path={`url(#bx-clip-${s.i})`} />
-                <use href="#bx-stamp-new" class="bx-new" clip-path={`url(#bx-clip-${s.i})`} />
-                <path d={s.d} fill="none" stroke="#24130a" stroke-opacity=".55" stroke-width="1.4" />
+                <path d={s.d} fill={`url(#bx-g${s.i})`} />
+                <g clip-path={`url(#bx-c${s.i})`}>
+                  {s.grains.map((g) => <path d={g.d} fill="none" stroke="#2a1407" stroke-opacity={g.o} stroke-width={g.w} />)}
+                  <use href="#bx-stain" />
+                  <use href="#bx-stamp-old" class="bx-old" />
+                  <use href="#bx-stamp-new" class="bx-new" />
+                  <path d={s.d} fill="url(#bx-vshade)" />
+                </g>
+                <path d={s.d} fill="none" stroke="#1e0f06" stroke-opacity=".6" stroke-width="1.1" />
               </g>
             ))}
+            <g class="bx-part" data-dx={f(staves[N / 2].dx)} data-dy={f(staves[N / 2].dy)} data-rot={f(staves[N / 2].rot)} data-cx={f(staves[N / 2].cx)} data-cy={f(staves[N / 2].cy)}>
+              <ellipse cx={f(bungX)} cy={f(bungY)} rx="13" ry="10" fill="#2b1209" />
+              <ellipse cx={f(bungX)} cy={f(bungY - 1.5)} rx="10" ry="7.5" fill="#8a6a4b" />
+              <ellipse cx={f(bungX - 2)} cy={f(bungY - 3)} rx="5" ry="3" fill="#b89470" opacity=".7" />
+            </g>
           </g>
 
           <g class="bx-hoops">
             {hoops.map((h) => (
               <g class="bx-part" data-dx={h.dx} data-dy={h.dy} data-rot={h.rot} data-cx={f(h.cx)} data-cy={f(h.cy)}>
-                <path d={h.d} fill="url(#bx-metal)" stroke="#191a1c" stroke-width="1.2" />
-                {h.rivets.map(([x, y]) => <circle cx={f(x)} cy={f(y)} r="3.2" fill="#9aa0a5" stroke="#1d1f21" stroke-width="1" />)}
+                <path d={h.d} fill="url(#bx-steel)" stroke="#2b3034" stroke-width="1" />
+                <path d={h.shine} fill="none" stroke="#f4f7f9" stroke-opacity=".55" stroke-width="1.4" />
+                <path d={h.d} fill="url(#bx-steel-shade)" />
+                <path d={h.seam} stroke="#2b3034" stroke-width="1.2" />
+                {h.rivets.map(([x, y]) => <circle cx={f(x)} cy={f(y)} r="2.4" fill="#c8cdd1" stroke="#2b3034" stroke-width=".8" />)}
               </g>
             ))}
           </g>
 
-          <g class="bx-part bx-headgrp" data-dx="60" data-dy="-215" data-rot="-14" data-cx={CX} data-cy={Y_TOP}>
-            <ellipse cx={CX} cy={Y_TOP} rx={f(headRx + 6)} ry={f(headRy + 3)} fill="#4a2c14" />
-            <ellipse cx={CX} cy={Y_TOP} rx={f(headRx)} ry={f(headRy)} fill="url(#bx-head)" />
-            {boards.map((d) => <path d={d} stroke="#5b3818" stroke-opacity=".55" stroke-width="1.5" />)}
-            <ellipse cx={CX} cy={Y_TOP} rx={f(headRx - 16)} ry={f(headRy - 4)} fill="none" stroke="#6b4320" stroke-opacity=".5" stroke-width="1.5" />
+          <g class="bx-part" data-dx="90" data-dy="-185" data-rot="-12" data-cx={CX} data-cy={headY}>
+            <ellipse cx={CX} cy={headY} rx={f(headRx + 2)} ry={f(headRy + 1)} fill="#5c3a20" />
+            <ellipse cx={CX} cy={headY} rx={f(headRx)} ry={f(headRy)} fill="url(#bx-head)" />
+            {boards.map((d) => <path d={d} stroke="#5e3c20" stroke-opacity=".6" stroke-width="1.3" />)}
+            <ellipse cx={CX - 38} cy={headY + 4} rx="34" ry="9" fill="#5e1428" opacity=".22" />
+            <ellipse cx={CX + 30} cy={headY - 6} rx="16" ry="5" fill="#5e1428" opacity=".18" />
           </g>
 
           <g class="bx-labels" aria-hidden="true">
-            <g class="bx-label" style="--o:0"><line x1="560" y1="70" x2="640" y2="40" /><text x="648" y="38">Barrel head</text></g>
-            <g class="bx-label" style="--o:1"><line x1="610" y1="120" x2="700" y2="120" /><text x="708" y="125">Iron hoops</text></g>
-            <g class="bx-label" style="--o:2"><line x1="175" y1="700" x2="110" y2="800" /><text x="30" y="830">Oak staves</text></g>
+            <g><line x1="640" y1="58" x2="700" y2="34" /><text x="708" y="34">Barrel head</text></g>
+            <g><line x1="660" y1="132" x2="712" y2="132" /><text x="720" y="137">Steel hoops</text></g>
+            <g><line x1="165" y1="690" x2="105" y2="790" /><text x="24" y="818">Oak staves</text></g>
           </g>
         </svg>
       </div>
@@ -170,57 +225,55 @@ const steps = [
 </section>
 
 <style>
-  .bx { position: relative; height: 420vh; background: radial-gradient(ellipse 70% 60% at 70% 50%, #24405a 0%, #172a3b 60%, #112030 100%); color: #e8eef2; }
+  .bx { position: relative; height: 240vh; background: radial-gradient(ellipse 70% 60% at 70% 50%, #24405a 0%, #172a3b 60%, #112030 100%); color: #e8eef2; }
   .bx-sticky { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; overflow: hidden; }
   .bx-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding-top: var(--header-h); }
   .bx .eyebrow { color: #f0c690; }
 
   .bx-steps { display: grid; min-height: 15rem; }
-  .bx-step { grid-area: 1 / 1; opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+  .bx-step { grid-area: 1 / 1; opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .55s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
   .bx-step.is-active { opacity: 1; transform: none; }
   .bx-num { display: block; font-family: var(--font-display); font-size: 1.6rem; color: #f0c690; margin-bottom: .4rem; }
   .bx-num i { font-style: normal; font-size: 1rem; color: #8ea3b3; }
   .bx-step h2 { color: #fff; font-weight: 500; font-size: clamp(2rem, 3.6vw, 3.2rem); }
   .bx-step p { color: #c6d3dc; font-size: 1.15rem; max-width: 28rem; }
-  .bx-step small { display: none; }
 
   .bx-progress { display: flex; gap: .5rem; margin-top: 1.5rem; }
   .bx-progress button { width: 54px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
   .bx-progress span { display: block; height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden; position: relative; }
   .bx-progress span::after { content: ''; position: absolute; inset: 0; background: #f0c690; transform-origin: left; transform: scaleX(var(--fill, 0)); }
-  .bx-hint { margin-top: 2rem; font-size: .78rem; letter-spacing: .28em; text-transform: uppercase; color: #8ea3b3; transition: opacity .4s; }
-  .bx-hint span { display: inline-block; animation: bx-bob 1.6s ease-in-out infinite; }
-  @keyframes bx-bob { 50% { transform: translateY(5px); } }
 
   .bx-art svg { width: 100%; height: auto; max-height: 82svh; display: block; margin-inline: auto; overflow: visible; }
-  .bx-t-old { font-family: Georgia, serif; font-weight: 700; letter-spacing: 3px; fill: #3b200c; opacity: .75; }
-  .bx-t-new { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; letter-spacing: 6px; fill: #f3ead9; }
-  .bx-t-new2 { font-family: 'Jost', Arial, sans-serif; font-weight: 500; letter-spacing: 4px; fill: #f3ead9; }
-  .bx-new { opacity: var(--new, 0); }
-  .bx-old { opacity: calc(1 - var(--new, 0)); }
-  .bx-label { opacity: var(--labels, 0); transition: opacity .3s; }
-  .bx-label line { stroke: #f0c690; stroke-width: 1.5; stroke-dasharray: 4 4; }
-  .bx-label text { fill: #f0c690; font-family: 'Jost', Arial, sans-serif; font-size: 22px; letter-spacing: 2px; text-transform: uppercase; }
+  .bx-part { will-change: transform; }
+  .bx-t-old { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; letter-spacing: 3px; }
+  .bx-t-new { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; letter-spacing: 6px; fill: #f6eedf; }
+  .bx-t-new2 { font-family: 'Jost', Arial, sans-serif; font-weight: 500; letter-spacing: 4px; fill: #f6eedf; }
+  .bx-new { opacity: var(--new, 0); transition: opacity .5s ease; }
+  .bx-old { opacity: calc(1 - var(--new, 0)); transition: opacity .5s ease; }
+  .bx-rim { opacity: var(--rim, 1); }
+  .bx-labels { opacity: var(--labels, 0); }
+  .bx-labels line { stroke: #f0c690; stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .bx-labels text { fill: #f0c690; font-family: 'Jost', Arial, sans-serif; font-size: 21px; letter-spacing: 2px; text-transform: uppercase; }
 
   @media (max-width: 900px) {
+    .bx { height: 220vh; }
     .bx-grid { grid-template-columns: 1fr; gap: .5rem; align-content: center; }
     .bx-art { order: -1; }
-    .bx-art svg { max-height: 46svh; }
-    .bx-steps { min-height: 12.5rem; }
+    .bx-art svg { max-height: 48svh; }
+    .bx-steps { min-height: 11.5rem; }
     .bx-step h2 { font-size: 1.85rem; margin-bottom: .35rem; }
     .bx-step p { font-size: 1rem; }
-    .bx-hint { display: none; }
     .bx .eyebrow { margin-bottom: .4rem; }
     .bx-labels { display: none; }
   }
 
-  /* Reduced motion: no pinning, no movement; all four steps listed */
+  /* Reduced motion: no pinning or movement; all four steps listed */
   @media (prefers-reduced-motion: reduce) {
     .bx { height: auto; padding: 5rem 0; }
     .bx-sticky { position: static; height: auto; }
     .bx-steps { gap: 2rem; }
     .bx-step { grid-area: auto; opacity: 1; transform: none; }
-    .bx-progress, .bx-hint, .bx-labels { display: none; }
+    .bx-progress, .bx-labels { display: none; }
     .bx-new { opacity: 1; } .bx-old { opacity: 0; }
   }
 </style>
@@ -231,62 +284,62 @@ const steps = [
   if (root && !reduce) {
     const svg = root.querySelector('svg')!;
     const parts = [...root.querySelectorAll<SVGGElement>('.bx-part')].map((el) => ({
-      el,
-      dx: +el.dataset.dx!, dy: +el.dataset.dy!, rot: +el.dataset.rot!, cx: +el.dataset.cx!, cy: +el.dataset.cy!,
+      el, dx: +el.dataset.dx!, dy: +el.dataset.dy!, rot: +el.dataset.rot!, cx: +el.dataset.cx!, cy: +el.dataset.cy!,
     }));
     const floor = root.querySelector<SVGEllipseElement>('.bx-floor')!;
     const stepsEl = [...root.querySelectorAll<HTMLElement>('.bx-step')];
     const bars = [...root.querySelectorAll<HTMLElement>('.bx-progress span')];
-    const hint = root.querySelector<HTMLElement>('.bx-hint')!;
 
     const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-    const ease = (t: number) => t * t * (3 - 2 * t); // smoothstep
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // easeInOutCubic
     // progress → how far apart the barrel is (0 together, 1 fully apart)
     const apart = (p: number) => {
-      if (p < 0.1) return 0;
-      if (p < 0.4) return ease((p - 0.1) / 0.3);
-      if (p < 0.62) return 1;
-      if (p < 0.92) return 1 - ease((p - 0.62) / 0.3);
+      if (p < 0.08) return 0;
+      if (p < 0.4) return ease((p - 0.08) / 0.32);
+      if (p < 0.56) return 1;
+      if (p < 0.9) return 1 - ease((p - 0.56) / 0.34);
       return 0;
     };
 
-    let lastStep = -1, ticking = false;
-    const render = () => {
-      ticking = false;
+    const target = () => {
       const r = root.getBoundingClientRect();
-      const total = r.height - window.innerHeight;
-      const p = clamp(-r.top / total);
-      const e = apart(p);
-      // gentle wobble while apart so it feels alive
-      const wob = Math.sin(p * Math.PI * 6) * 2 * e;
-      for (const q of parts) {
-        q.el.setAttribute('transform', `translate(${(q.dx * e).toFixed(2)} ${(q.dy * e).toFixed(2)}) rotate(${(q.rot * e + wob * (q.rot > 0 ? 1 : -1)).toFixed(2)} ${q.cx} ${q.cy})`);
-      }
-      floor.setAttribute('rx', (240 + 160 * e).toFixed(1));
-      floor.style.opacity = String(1 - e * 0.5);
-      svg.style.setProperty('--new', p > 0.55 ? '1' : '0');
-      svg.style.setProperty('--labels', clamp((e - 0.75) / 0.25).toFixed(2));
-
-      const step = p < 0.2 ? 0 : p < 0.45 ? 1 : p < 0.7 ? 2 : 3;
-      if (step !== lastStep) {
-        stepsEl.forEach((s, i) => s.classList.toggle('is-active', i === step));
-        lastStep = step;
-      }
-      bars.forEach((b, i) => b.style.setProperty('--fill', clamp(p * 4 - i).toFixed(3)));
-      hint.style.opacity = p > 0.05 ? '0' : '1';
+      return clamp(-r.top / (r.height - window.innerHeight));
     };
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    render();
 
-    // progress bars jump to a step
+    let shown = target(), lastStep = -1, raf = 0;
+    const draw = (p: number) => {
+      const e = apart(p);
+      for (const q of parts) {
+        q.el.setAttribute('transform', `translate(${(q.dx * e).toFixed(2)} ${(q.dy * e).toFixed(2)}) rotate(${(q.rot * e).toFixed(2)} ${q.cx} ${q.cy})`);
+      }
+      floor.setAttribute('rx', (235 + 170 * e).toFixed(1));
+      floor.style.opacity = String(1 - e * 0.45);
+      svg.style.setProperty('--rim', clamp(1 - e * 4).toFixed(3));
+      svg.style.setProperty('--new', p > 0.5 ? '1' : '0');
+      svg.style.setProperty('--labels', clamp((e - 0.8) / 0.2).toFixed(3));
+      const step = p < 0.16 ? 0 : p < 0.42 ? 1 : p < 0.66 ? 2 : 3;
+      if (step !== lastStep) { stepsEl.forEach((s, i) => s.classList.toggle('is-active', i === step)); lastStep = step; }
+      bars.forEach((b, i) => b.style.setProperty('--fill', clamp(p * 4 - i).toFixed(3)));
+    };
+
+    // ease the drawn progress toward the scroll position for a gliding feel
+    const tick = () => {
+      const t = target();
+      shown += (t - shown) * 0.14;
+      if (Math.abs(t - shown) < 0.0004) shown = t;
+      draw(shown);
+      raf = shown === t ? 0 : requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', kick);
+    draw(shown);
+
     root.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach((b) => b.addEventListener('click', () => {
-      const i = +b.dataset.jump!;
       const r = root.getBoundingClientRect();
       const total = r.height - window.innerHeight;
-      const target = [0.02, 0.5, 0.6, 0.97][i];
-      window.scrollTo({ top: window.scrollY + r.top + total * target, behavior: 'smooth' });
+      const at = [0.02, 0.48, 0.6, 0.97][+b.dataset.jump!];
+      window.scrollTo({ top: window.scrollY + r.top + total * at, behavior: 'smooth' });
     }));
   }
 </script>
