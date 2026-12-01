@@ -2,9 +2,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Update `site` once your domain is connected (e.g. https://shorelinebarrelco.com)
+// Update `site` once a custom domain is connected (e.g. https://shorelinebarrelco.com)
 export default defineConfig({
-  site: 'https://shorelinebarrelco.com',
+  site: 'https://barrel-brand-site.vercel.app',
   integrations: [sitemap()],
   image: { responsiveStyles: false },
 });
