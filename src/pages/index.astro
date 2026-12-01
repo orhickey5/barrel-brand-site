@@ -6,6 +6,7 @@ import Finishes from '../components/Finishes.astro';
 import CTABand from '../components/CTABand.astro';
 import HomeHero from '../components/HomeHero.astro';
 import TownMarquee from '../components/TownMarquee.astro';
+import BarrelExplode from '../components/BarrelExplode.astro';
 import Icon from '../components/Icon.astro';
 import { img } from '../lib/images';
 import { collections } from '../data/collections';
@@ -34,6 +35,8 @@ const featured = pieces.filter((p) => p.featured);
       </div>
     </div>
   </section>
+
+  <BarrelExplode />
 
   <!-- Collections -->
   <section class="section section--sand">
@@ -99,16 +102,16 @@ const featured = pieces.filter((p) => p.featured);
     </div>
   </section>
 
-  <!-- Shop / plans teaser -->
+  <!-- Shop / custom teaser -->
   <section class="section">
     <div class="container grid grid-2">
       <a class="collection-card reveal" href="/shop/" style="aspect-ratio:5/4">
         <Image src={img('gifts/engraved-bottle-openers')} alt="" widths={[600, 900]} sizes="(max-width: 900px) 100vw, 580px" />
         <div class="body"><h3>Shop In-Stock Pieces</h3><span>Ready to take home →</span></div>
       </a>
-      <a class="collection-card reveal" href="/plans/" style="aspect-ratio:5/4">
+      <a class="collection-card reveal" href="/custom-orders/" style="aspect-ratio:5/4">
         <Image src={img('furniture/sea-cliff-cabinet-door')} alt="" widths={[600, 900]} sizes="(max-width: 900px) 100vw, 580px" />
-        <div class="body"><h3>DIY Build Plans</h3><span>Make your own barrel piece →</span></div>
+        <div class="body"><h3>Request a Custom Piece</h3><span>Made just for you →</span></div>
       </a>
     </div>
   </section>

@@ -38,7 +38,7 @@ body {
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: clip; /* clip (not hidden) so position: sticky keeps working */
 }
 
 img { max-width: 100%; height: auto; display: block; }
@@ -282,7 +282,7 @@ p { margin: 0 0 1.1em; }
 .quote blockquote::before { content: '“'; display: block; font-size: 3.5rem; line-height: .6; color: var(--oak); margin-bottom: .4rem; }
 .quote figcaption { font-size: .9rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
 
-/* Product cards (shop / plans) */
+/* Product cards (shop) */
 .product { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: transform .35s ease, box-shadow .35s ease; }
 .product:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
 .product-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--sand); }

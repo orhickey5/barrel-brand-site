@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/plans", "destination": "/shop/", "permanent": true },
+    { "source": "/plans/", "destination": "/shop/", "permanent": true }
+  ]
+}

@@ -12,7 +12,6 @@ Built with [Astro](https://astro.build) as a fast static site, ready to host fre
 | Our Work | `/work/` | Full portfolio with filters + lightbox |
 | Collection pages | `/work/barrel-furniture/` etc. | One page per collection |
 | Shop | `/shop/` | In-stock items for sale |
-| Build Plans | `/plans/` | DIY PDF plans for sale |
 | Weddings & Events | `/weddings/` | Wedding / event landing page |
 | About | `/about/` | Story & craftsmanship |
 | Custom Orders | `/custom-orders/` | Inquiry form + FAQ |
@@ -34,7 +33,6 @@ All the content lives in a few simple files in `src/data/`:
 | `site.ts` | Phone, Instagram, email, Facebook, form ID |
 | `pieces.ts` | Portfolio photos (Our Work) |
 | `shop.ts` | In-stock items, prices, Stripe links, sold status |
-| `plans.ts` | Build plans, prices, Stripe links |
 | `collections.ts` | Collection names, intros, cover photos |
 
 ### Add a new portfolio piece
@@ -60,11 +58,6 @@ Add an entry in `src/data/shop.ts`. Mark it `sold: true` when it sells.
 3. Copy the link (looks like `https://buy.stripe.com/...`) into that item's `stripeLink` in `shop.ts`.
 4. The button automatically changes from **"Ask About This Piece"** to **"Buy Now"**.
 
-**Build plans:** do the same in `plans.ts`. In the Payment Link's **After payment** settings, choose
-"Don't show confirmation page → redirect to your website" and point it at a download page for that plan.
-The simplest secure option is to upload the PDF to Google Drive/Dropbox and redirect to its share link.
-(Stripe also emails the customer a receipt you can follow up on.)
-
 ### Turn on the contact form (email delivery)
 Until this is set up, the inquiry form turns the customer's answers into a ready-to-send **text message** to your phone.
 To receive form submissions by email instead:
@@ -81,7 +74,6 @@ Every push to GitHub redeploys the site automatically.
 
 ## Placeholder content to review before launch
 - **Shop prices, sizes and details** (`shop.ts`)
-- **Build plan prices & contents** (`plans.ts`)
 - FAQ answers: lead times (2–4 weeks), price guide, deposit policy (`custom-orders.astro`)
 - About page story and materials (`about.astro`)
 - Wedding images are design concepts. Replace them with real event photos when available.

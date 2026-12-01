@@ -3,7 +3,7 @@ import { site } from '../data/site';
 import { collections } from '../data/collections';
 
 const action = site.formspreeId ? `https://formspree.io/f/${site.formspreeId}` : '';
-const types = [...collections.map((c) => c.name), 'Wedding / Event Piece', 'In-Stock Shop Item', 'Build Plan Question', 'Something Else'];
+const types = [...collections.map((c) => c.name), 'Wedding / Event Piece', 'In-Stock Shop Item', 'Something Else'];
 ---
 <form class="form-card" id="inquiry-form" action={action || undefined} method="POST" data-phone={site.phoneHref} novalidate>
   <div class="form-grid">
