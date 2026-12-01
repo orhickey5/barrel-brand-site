@@ -45,6 +45,11 @@ All the content lives in a few simple files in `src/data/`:
    ```
    Add `featured: true` to show it on the home page.
 
+### Change the home page opening photo
+Put the new photo in `src/assets/` and change `HERO_IMAGE` at the top of `src/components/HomeHero.astro`
+(e.g. `'furniture/my-new-photo'`). Portrait (tall) photos look best. The rotating words in the headline
+are listed on the line below it.
+
 ### Add / sell a shop item
 Add an entry in `src/data/shop.ts`. Mark it `sold: true` when it sells.
 

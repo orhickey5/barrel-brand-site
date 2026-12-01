@@ -1,0 +1,201 @@
+---
+// Opening section of the home page.
+// To swap the photo, change HERO_IMAGE to another image key (see src/lib/images.ts).
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
+
+const HERO_IMAGE = 'furniture/long-island-anchor-barrel-hero';
+const words = ['living room', 'backyard bar', 'front curb', 'wedding day', 'beach house'];
+const seal = 'SHORELINE BARREL CO. · EST. 2026 · LONG ISLAND, NY · ';
+---
+<section class="hh" id="home-hero">
+  <div class="hh-grain" aria-hidden="true"></div>
+  <div class="container hh-grid">
+    <div class="hh-copy">
+      <span class="eyebrow hh-in" style="--d:.05s">Handcrafted on Long Island</span>
+      <h1>
+        <span class="hh-line hh-in" style="--d:.15s">Reclaimed barrels,</span>
+        <span class="hh-line hh-in" style="--d:.3s">reimagined for your</span>
+        <span class="sr-only">home.</span>
+        <span class="hh-rotator hh-in" style="--d:.45s" aria-hidden="true">
+          {words.map((w, i) => <span class:list={['hh-word', i === 0 && 'is-active']}>{w}.</span>)}
+        </span>
+      </h1>
+      <p class="hh-in" style="--d:.6s">One-of-a-kind tables, mailboxes, signs and wall decor, built by hand from retired wine and whiskey barrels and personalized just for you.</p>
+      <div class="btn-row hh-in" style="--d:.75s">
+        <a class="btn btn--primary" href="/work/">Explore the Work</a>
+        <a class="btn btn--light" href="/custom-orders/">Request a Custom Piece</a>
+      </div>
+      <a class="hh-scroll hh-in" style="--d:1s" href="#intro"><span>Scroll</span><i aria-hidden="true"></i></a>
+    </div>
+
+    <div class="hh-visual">
+      <div class="hh-frame" id="hh-frame">
+        <div class="hh-photo">
+          <Image src={img(HERO_IMAGE)} alt="Natural oak wine barrel table stenciled LONG ISLAND with a white map of the island, a silver anchor, GPS coordinates and a rope-wrapped base" widths={[420, 640, 900, 1036]} sizes="(max-width: 900px) 92vw, 460px" loading="eager" fetchpriority="high" />
+        </div>
+        <div class="hh-seal" aria-hidden="true">
+          <svg viewBox="0 0 200 200" class="hh-seal-ring">
+            <defs><path id="hh-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+            <text><textPath href="#hh-circle" textLength="488">{seal}</textPath></text>
+          </svg>
+          <Image class="hh-seal-logo" src={img('brand/logo')} alt="" width={120} height={120} />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <svg class="hh-wave" viewBox="0 0 2880 70" preserveAspectRatio="none" aria-hidden="true">
+    <g class="hh-wave-track">
+      <path fill="var(--paper)" d="M0 40 C240 10 480 10 720 40 S1200 70 1440 40 S1920 10 2160 40 S2640 70 2880 40 V70 H0Z" />
+      <path fill="none" stroke="rgba(240,198,144,.45)" stroke-width="1.5" d="M0 28 C240 0 480 0 720 28 S1200 56 1440 28 S1920 0 2160 28 S2640 56 2880 28" />
+    </g>
+  </svg>
+</section>
+
+<style>
+  .hh {
+    position: relative; isolation: isolate; overflow: hidden; color: #fff;
+    background:
+      radial-gradient(ellipse 60% 70% at 78% 45%, rgba(181,121,59,.28), transparent 70%),
+      radial-gradient(ellipse 50% 60% at 10% 100%, rgba(143,179,176,.14), transparent 70%),
+      linear-gradient(160deg, #22394c 0%, #18293a 55%, #132230 100%);
+    padding: calc(var(--header-h) + clamp(2rem, 5vw, 4rem)) 0 clamp(5rem, 9vw, 7.5rem);
+    min-height: min(100svh, 940px);
+    display: grid; align-items: center;
+  }
+  /* faint barrel-stave texture */
+  .hh-grain { position: absolute; inset: 0; z-index: -1; opacity: .07;
+    background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(255,255,255,.6) 46px 47px);
+    mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); }
+
+  .hh-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+
+  .hh h1 { color: #fff; font-weight: 500; font-size: clamp(2.6rem, 4.6vw, 4.3rem); line-height: 1.06; margin-bottom: 1.5rem; }
+  .hh-line { display: block; }
+  @media (min-width: 901px) { .hh-line { white-space: nowrap; } }
+  .hh .eyebrow { color: #f0c690; }
+  .hh p { font-size: clamp(1.1rem, 1.5vw, 1.28rem); color: #d7e0e7; max-width: 32rem; margin-bottom: 2.2rem; }
+
+  /* rotating word: every word sits in one grid cell so the widest reserves the space */
+  .hh-rotator { display: inline-grid; font-style: italic; color: #f0c690; }
+  .hh-word { grid-area: 1 / 1; opacity: 0; transform: translateY(.4em); transition: opacity .3s ease, transform .3s ease; white-space: nowrap; }
+  /* old word leaves first, then the new one rises in, so they never overlap */
+  .hh-word.is-active { opacity: 1; transform: none; transition: opacity .45s ease .32s, transform .55s cubic-bezier(.2,.7,.2,1) .32s; }
+  .hh-word.is-leaving { opacity: 0; transform: translateY(-.4em); }
+
+  /* entrance */
+  .hh-in { animation: hh-rise .9s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0s); }
+  @keyframes hh-rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+  /* scroll cue */
+  .hh-scroll { display: inline-flex; align-items: center; gap: .9rem; margin-top: 3rem; color: #b9c7d2; text-decoration: none; font-size: .75rem; letter-spacing: .3em; text-transform: uppercase; }
+  .hh-scroll:hover { color: #fff; }
+  .hh-scroll i { position: relative; width: 70px; height: 1px; background: rgba(255,255,255,.25); overflow: hidden; }
+  .hh-scroll i::after { content: ''; position: absolute; inset: 0; background: #f0c690; transform: translateX(-100%); animation: hh-sweep 2.4s ease-in-out infinite 1.6s; }
+  @keyframes hh-sweep { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(100%); } }
+
+  /* photo */
+  .hh-visual { perspective: 1100px; }
+  .hh-frame {
+    position: relative; max-width: 460px; margin-left: auto;
+    transform: translate3d(0, var(--py, 0px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .6s cubic-bezier(.2,.7,.2,1);
+    transform-style: preserve-3d;
+    animation: hh-settle 1.5s cubic-bezier(.2,.7,.2,1) both .1s;
+  }
+  .hh-frame.is-tracking { transition: transform .12s linear; }
+  @keyframes hh-settle { from { opacity: 0; scale: 1.08; } to { opacity: 1; scale: 1; } }
+  .hh-frame::before { /* offset oak outline */
+    content: ''; position: absolute; inset: 0; transform: translate(18px, 18px) translateZ(-40px);
+    border: 1px solid rgba(240,198,144,.6); border-radius: 999px 999px 8px 8px; pointer-events: none;
+  }
+  .hh-photo { position: relative; border-radius: 999px 999px 8px 8px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.45); aspect-ratio: 1036 / 1381; background: #2a3c4b; }
+  .hh-photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .hh-photo::after { /* soft sheen that follows the tilt */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255,255,255,.18), transparent 45%);
+    mix-blend-mode: soft-light;
+  }
+
+  /* rotating maker's seal */
+  .hh-seal { position: absolute; left: -58px; bottom: 9%; width: 132px; height: 132px; transform: translateZ(50px); border-radius: 50%; background: rgba(250,248,244,.96); box-shadow: 0 12px 30px rgba(0,0,0,.35); display: grid; place-items: center; }
+  .hh-seal-ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: hh-spin 22s linear infinite; }
+  .hh-seal-ring text { font-family: var(--font-body); font-size: 14.5px; font-weight: 500; letter-spacing: 1px; fill: var(--navy); }
+  .hh-seal :global(.hh-seal-logo) { width: 64px; height: 64px; border-radius: 50%; }
+  @keyframes hh-spin { to { transform: rotate(360deg); } }
+
+  /* gently moving wave edge */
+  .hh-wave { position: absolute; left: 0; bottom: -1px; width: 200%; height: clamp(34px, 5vw, 64px); }
+  .hh-wave-track { animation: hh-drift 26s linear infinite; }
+  @keyframes hh-drift { to { transform: translateX(-1440px); } }
+
+  @media (max-width: 900px) {
+    .hh { min-height: 0; padding-top: calc(var(--header-h) + 1.25rem); }
+    .hh-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .hh-visual { order: -1; }
+    .hh-frame { margin: 0 auto; max-width: min(78vw, 360px); }
+    .hh-photo { aspect-ratio: 4 / 4.6; }
+    .hh-photo :global(img) { object-position: center 62%; }
+    .hh-seal { width: 96px; height: 96px; left: -22px; bottom: 6%; }
+    .hh-seal :global(.hh-seal-logo) { width: 46px; height: 46px; }
+    .hh-scroll { display: none; }
+    .hh-frame::before { transform: translate(12px, 12px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hh-in, .hh-frame, .hh-seal-ring, .hh-wave-track, .hh-scroll i::after { animation: none !important; }
+    .hh-frame { transform: none !important; }
+  }
+</style>
+
+<script>
+  const root = document.getElementById('home-hero');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (root && !reduce) {
+    // Rotating word
+    const rot = root.querySelector<HTMLElement>('.hh-rotator')!;
+    const words = [...rot.querySelectorAll<HTMLElement>('.hh-word')];
+    let i = 0, paused = false;
+    rot.addEventListener('mouseenter', () => (paused = true));
+    rot.addEventListener('mouseleave', () => (paused = false));
+    setInterval(() => {
+      if (paused || document.hidden) return;
+      const cur = words[i];
+      i = (i + 1) % words.length;
+      cur.classList.remove('is-active');
+      cur.classList.add('is-leaving');
+      words[i].classList.add('is-active');
+      setTimeout(() => cur.classList.remove('is-leaving'), 600);
+    }, 2800);
+
+    // Tilt toward the cursor (mouse/trackpad only) + scroll parallax
+    const frame = document.getElementById('hh-frame')!;
+    if (window.matchMedia('(pointer: fine)').matches) {
+      root.addEventListener('pointermove', (e) => {
+        const r = frame.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
+        const y = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
+        frame.classList.add('is-tracking');
+        frame.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`);
+        frame.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`);
+        frame.style.setProperty('--gx', `${50 + x * 80}%`);
+        frame.style.setProperty('--gy', `${30 + y * 80}%`);
+      });
+      root.addEventListener('pointerleave', () => {
+        frame.classList.remove('is-tracking');
+        ['--rx', '--ry'].forEach((p) => frame.style.setProperty(p, '0deg'));
+      });
+    }
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = Math.min(window.scrollY, window.innerHeight);
+        frame.style.setProperty('--py', `${(y * 0.12).toFixed(1)}px`);
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+</script>

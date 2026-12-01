@@ -10,6 +10,7 @@ export interface Piece {
 
 export const pieces: Piece[] = [
   // Barrel Furniture
+  { img: 'furniture/long-island-anchor-barrel-hero', title: 'Long Island Anchor Barrel', collection: 'barrel-furniture', caption: 'Whitewashed oak stenciled with LONG ISLAND, the Island map and its coordinates, finished with a silver anchor and a rope-wrapped base.', featured: true },
   { img: 'furniture/sea-cliff-barrel-front', title: 'Sea Cliff Barrel Table', collection: 'barrel-furniture', caption: 'Whiskey barrel on a forged iron ring base, engraved with Sea Cliff and the Long Island map.', featured: true },
   { img: 'furniture/long-island-navy-barrel', title: 'Long Island Navy Barrel', collection: 'barrel-furniture', caption: 'Hand-distressed navy finish with a white Long Island silhouette.', featured: true },
   { img: 'furniture/long-island-cabinet-door-open', title: 'Long Island Barrel Cabinet', collection: 'barrel-furniture', caption: 'A hinged stave door opens to hidden storage, perfect for the deck or patio.' },

@@ -1,0 +1,36 @@
+---
+// Slow, continuously scrolling strip of Long Island towns.
+const towns = ['Mattituck', 'Sea Cliff', 'Oakdale', 'Montauk', 'Long Beach', 'Huntington', 'Port Jefferson', 'Babylon', 'Southold', 'Northport', 'Sag Harbor', 'Bayville'];
+const anchor = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.2V21M8 11h8M4.5 14.5c.6 3.6 3.7 6.5 7.5 6.5s6.9-2.9 7.5-6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+---
+<section class="marquee" aria-label="Made for homes across Long Island, from Mattituck to Montauk">
+  <p class="marquee-label">Made on Long Island, for Long Island</p>
+  <div class="marquee-viewport" aria-hidden="true">
+    <div class="marquee-track">
+      {[0, 1].map(() => (
+        <div class="marquee-set">
+          {towns.map((t) => <><span class="town">{t}</span><span class="sep" set:html={anchor} /></>)}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .marquee { padding: clamp(2rem, 4vw, 3rem) 0 clamp(2.5rem, 5vw, 3.5rem); background: var(--paper); }
+  .marquee-label { text-align: center; font-size: .78rem; letter-spacing: .26em; text-transform: uppercase; color: var(--oak-deep); margin: 0 0 1rem; font-weight: 500; }
+  .marquee-viewport { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .marquee-track { display: flex; width: max-content; animation: marquee 55s linear infinite; }
+  .marquee-viewport:hover .marquee-track { animation-play-state: paused; }
+  .marquee-set { display: flex; align-items: center; flex: none; }
+  .town { font-family: var(--font-display); font-style: italic; font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--navy); white-space: nowrap; padding-inline: 1.6rem; }
+  .sep { display: inline-flex; color: var(--oak); }
+  .sep :global(svg) { width: 20px; height: 20px; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+    .marquee-set + .marquee-set { display: none; }
+    .marquee-set { flex-wrap: wrap; justify-content: center; }
+    .marquee-viewport { mask-image: none; }
+  }
+</style>

@@ -12,7 +12,7 @@ interface Props {
   hero?: boolean; // transparent header over a full-bleed hero
   ogImage?: string; // image key
 }
-const { title, description = site.description, hero = false, ogImage = 'mailboxes/hickey-718-waterfront-mailbox' } = Astro.props;
+const { title, description = site.description, hero = false, ogImage = 'furniture/long-island-anchor-barrel-hero' } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Handcrafted Barrel Furniture & Decor on Long Island`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = await getImage({ src: img(ogImage), width: 1200, height: 630, fit: 'cover', format: 'jpg' });

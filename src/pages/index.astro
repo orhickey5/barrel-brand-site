@@ -4,7 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Gallery from '../components/Gallery.astro';
 import Finishes from '../components/Finishes.astro';
 import CTABand from '../components/CTABand.astro';
-import Wave from '../components/Wave.astro';
+import HomeHero from '../components/HomeHero.astro';
+import TownMarquee from '../components/TownMarquee.astro';
 import Icon from '../components/Icon.astro';
 import { img } from '../lib/images';
 import { collections } from '../data/collections';
@@ -12,29 +13,13 @@ import { pieces } from '../data/pieces';
 import { site, instagramUrl } from '../data/site';
 
 const featured = pieces.filter((p) => p.featured);
-const towns = ['Mattituck', 'Sea Cliff', 'Oakdale', 'Long Beach', 'Montauk', 'Huntington', 'Port Jefferson', 'Babylon'];
 ---
 <BaseLayout hero>
-  <section class="hero">
-    <div class="hero-media">
-      <Image src={img('mailboxes/hickey-718-waterfront-mailbox')} alt="Custom barrel mailbox engraved Hickey 718 beside the water at sunset" widths={[700, 1100, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" />
-    </div>
-    <div class="container">
-      <div class="hero-content">
-        <span class="eyebrow">Handcrafted on Long Island</span>
-        <h1>Reclaimed barrels, <em>reimagined</em> for the way you live.</h1>
-        <p>One-of-a-kind tables, mailboxes, signs and wall decor, built by hand from retired wine and whiskey barrels and personalized just for you.</p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="/work/">Explore the Work</a>
-          <a class="btn btn--light" href="/custom-orders/">Request a Custom Piece</a>
-        </div>
-      </div>
-    </div>
-    <span class="hero-scroll" aria-hidden="true">Scroll</span>
-  </section>
+  <HomeHero />
+  <TownMarquee />
 
   <!-- Intro -->
-  <section class="section">
+  <section class="section" id="intro">
     <div class="container split">
       <div class="split-media reveal">
         <Image src={img('furniture/sea-cliff-barrel-front')} alt="Sea Cliff whiskey barrel table on an iron ring base" widths={[500, 800, 1100]} sizes="(max-width: 860px) 100vw, 560px" />
@@ -111,16 +96,6 @@ const towns = ['Mattituck', 'Sea Cliff', 'Oakdale', 'Long Beach', 'Montauk', 'Hu
         <div class="step reveal"><h3>Handcrafted</h3><p>Your barrel is cleaned, cut, sanded, engraved and sealed by hand, built to last outdoors.</p></div>
         <div class="step reveal"><h3>Delivered</h3><p>Local delivery or pickup across Long Island, and small pieces ship anywhere in the U.S.</p></div>
       </div>
-    </div>
-  </section>
-
-  <!-- Towns band -->
-  <section class="section section--sand" style="position:relative">
-    <div class="container center reveal">
-      <span class="eyebrow">Made on Long Island, for Long Island</span>
-      <h2 style="margin-bottom:2rem">Your town, engraved in oak</h2>
-      <div class="towns">{towns.map((t) => <span>{t}</span>)}</div>
-      <p class="lede" style="margin-top:2rem">North Fork to South Shore, we’ll put your hometown, beach or street on a piece that feels like home.</p>
     </div>
   </section>
 
