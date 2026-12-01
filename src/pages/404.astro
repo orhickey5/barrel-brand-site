@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+---
+<BaseLayout title="Page Not Found">
+  <PageHero eyebrow="404" title="This page drifted out to sea." lede="The page you’re looking for doesn’t exist or has moved.">
+    <div class="btn-row" style="margin-top:2rem">
+      <a class="btn btn--primary" href="/">Back to Home</a>
+      <a class="btn btn--light" href="/work/">Browse Our Work</a>
+    </div>
+  </PageHero>
+</BaseLayout>

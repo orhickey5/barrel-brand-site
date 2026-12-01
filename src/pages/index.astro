@@ -1,0 +1,154 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Gallery from '../components/Gallery.astro';
+import Finishes from '../components/Finishes.astro';
+import CTABand from '../components/CTABand.astro';
+import Wave from '../components/Wave.astro';
+import Icon from '../components/Icon.astro';
+import { img } from '../lib/images';
+import { collections } from '../data/collections';
+import { pieces } from '../data/pieces';
+import { site, instagramUrl } from '../data/site';
+
+const featured = pieces.filter((p) => p.featured);
+const towns = ['Mattituck', 'Sea Cliff', 'Oakdale', 'Long Beach', 'Montauk', 'Huntington', 'Port Jefferson', 'Babylon'];
+---
+<BaseLayout hero>
+  <section class="hero">
+    <div class="hero-media">
+      <Image src={img('mailboxes/hickey-718-waterfront-mailbox')} alt="Custom barrel mailbox engraved Hickey 718 beside the water at sunset" widths={[700, 1100, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="container">
+      <div class="hero-content">
+        <span class="eyebrow">Handcrafted on Long Island</span>
+        <h1>Reclaimed barrels, <em>reimagined</em> for the way you live.</h1>
+        <p>One-of-a-kind tables, mailboxes, signs and wall decor, built by hand from retired wine and whiskey barrels and personalized just for you.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/work/">Explore the Work</a>
+          <a class="btn btn--light" href="/custom-orders/">Request a Custom Piece</a>
+        </div>
+      </div>
+    </div>
+    <span class="hero-scroll" aria-hidden="true">Scroll</span>
+  </section>
+
+  <!-- Intro -->
+  <section class="section">
+    <div class="container split">
+      <div class="split-media reveal">
+        <Image src={img('furniture/sea-cliff-barrel-front')} alt="Sea Cliff whiskey barrel table on an iron ring base" widths={[500, 800, 1100]} sizes="(max-width: 860px) 100vw, 560px" />
+        <Image class="accent" src={img('signs/leather-maker-tag-detail')} alt="Shoreline Barrel Co. leather maker’s tag on an oak barrel head" widths={[300, 500]} sizes="240px" />
+      </div>
+      <div class="reveal">
+        <span class="eyebrow">Every barrel has a story</span>
+        <h2>Made from oak that’s already lived a life.</h2>
+        <p class="lede">Each barrel spent years aging wine or whiskey before it came to our shop. We keep its character, from the hoops and the char to the stave grain, and give it a second life as something you’ll use and love every day.</p>
+        <p>No two barrels are alike, so no two pieces are either. Add your town, your family name, your house number or your favorite place, and it becomes a piece nobody else will ever own.</p>
+        <a class="link-arrow" href="/about/">Our story</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collections -->
+  <section class="section section--sand">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="eyebrow">The Collections</span>
+        <h2>Find your piece</h2>
+        <p class="lede">From statement furniture to the perfect groomsmen gift, every piece is built to order or ready to ship.</p>
+      </div>
+      <div class="grid grid-3">
+        {collections.map((c) => (
+          <a class="collection-card reveal" href={`/work/${c.slug}/`}>
+            <Image src={img(c.cover)} alt="" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" />
+            <div class="body"><h3>{c.name}</h3><span>{c.short}</span></div>
+          </a>
+        ))}
+        <a class="collection-card reveal" href="/weddings/">
+          <Image src={img('weddings/wedding-monogram-barrels-concept')} alt="" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" />
+          <div class="body"><h3>Weddings &amp; Events</h3><span>Barrels for your big day</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="eyebrow">Recent Work</span>
+        <h2>Pieces we’re proud of</h2>
+        <p class="lede">A few favorites from homes across Long Island. Tap any photo to see it up close.</p>
+      </div>
+      <Gallery pieces={featured} />
+      <p class="center" style="margin-top:2rem"><a class="btn btn--ghost" href="/work/">See All Work</a></p>
+    </div>
+  </section>
+
+  <!-- Finishes -->
+  <section class="section section--navy" style="position:relative">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="eyebrow">Choose Your Finish</span>
+        <h2>Four signature styles</h2>
+        <p class="lede">Every barrel can be finished in natural oak or rich walnut, with crisp white or classic black rings. Not sure? We’ll help you pick what suits your space.</p>
+      </div>
+      <Finishes />
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">How It Works</span>
+        <h2>From idea to heirloom</h2>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><h3>Share your idea</h3><p>Send a request or text us a photo of your inspiration, your space or your home.</p></div>
+        <div class="step reveal"><h3>Design together</h3><p>We sketch the layout, wording and finish, and confirm the details and price with you.</p></div>
+        <div class="step reveal"><h3>Handcrafted</h3><p>Your barrel is cleaned, cut, sanded, engraved and sealed by hand, built to last outdoors.</p></div>
+        <div class="step reveal"><h3>Delivered</h3><p>Local delivery or pickup across Long Island, and small pieces ship anywhere in the U.S.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Towns band -->
+  <section class="section section--sand" style="position:relative">
+    <div class="container center reveal">
+      <span class="eyebrow">Made on Long Island, for Long Island</span>
+      <h2 style="margin-bottom:2rem">Your town, engraved in oak</h2>
+      <div class="towns">{towns.map((t) => <span>{t}</span>)}</div>
+      <p class="lede" style="margin-top:2rem">North Fork to South Shore, we’ll put your hometown, beach or street on a piece that feels like home.</p>
+    </div>
+  </section>
+
+  <!-- Shop / plans teaser -->
+  <section class="section">
+    <div class="container grid grid-2">
+      <a class="collection-card reveal" href="/shop/" style="aspect-ratio:5/4">
+        <Image src={img('gifts/engraved-bottle-openers')} alt="" widths={[600, 900]} sizes="(max-width: 900px) 100vw, 580px" />
+        <div class="body"><h3>Shop In-Stock Pieces</h3><span>Ready to take home →</span></div>
+      </a>
+      <a class="collection-card reveal" href="/plans/" style="aspect-ratio:5/4">
+        <Image src={img('furniture/sea-cliff-cabinet-door')} alt="" widths={[600, 900]} sizes="(max-width: 900px) 100vw, 580px" />
+        <div class="body"><h3>DIY Build Plans</h3><span>Make your own barrel piece →</span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Instagram -->
+  <section class="section section--sand">
+    <div class="container center narrow reveal">
+      <Icon name="instagram" class="ig-icon" />
+      <span class="eyebrow" style="display:block">Follow Along</span>
+      <h2>See what’s on the workbench</h2>
+      <p class="lede">New pieces, works-in-progress and finished installs, shared first on Instagram.</p>
+      <a class="btn btn--navy" href={instagramUrl} target="_blank" rel="noopener">@{site.instagram}</a>
+    </div>
+  </section>
+
+  <CTABand />
+</BaseLayout>
+

@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Gallery from '../components/Gallery.astro';
+import CTABand from '../components/CTABand.astro';
+import { img } from '../lib/images';
+import type { Piece } from '../data/pieces';
+
+const ideas: Piece[] = [
+  { img: 'weddings/wedding-aisle-barrels-concept', title: 'Ceremony Aisle Barrels', collection: 'weddings', caption: 'Design concept: monogrammed white-ring barrels lining a waterfront aisle.' },
+  { img: 'weddings/wedding-monogram-barrels-concept', title: 'Monogram Barrel Pair', collection: 'weddings', caption: 'Design concept: initials and wedding date engraved on matching barrels.' },
+  { img: 'furniture/uisce-beatha-bar-table', title: 'Cocktail Hour Bar Tables', collection: 'weddings', caption: 'Engraved barrel-head bar tables for the cocktail hour.' },
+  { img: 'signs/hill-house-portrait-lid', title: 'Venue Portrait Lid', collection: 'weddings', caption: 'Your venue or first home, engraved as a keepsake.' },
+  { img: 'gifts/engraved-bottle-openers', title: 'Groomsmen Gifts', collection: 'weddings', caption: 'Personalized stave bottle openers for the wedding party.' },
+  { img: 'furniture/half-barrel-glass-patio-table', title: 'Family-Name Table', collection: 'weddings', caption: 'Your new last name and “Est.” date, perfect after the big day.' },
+];
+---
+<BaseLayout title="Weddings & Events" description="Custom monogrammed wine barrels, bar tables, signs and groomsmen gifts for Long Island weddings and events." ogImage="weddings/wedding-aisle-barrels-concept">
+  <PageHero
+    eyebrow="Weddings & Events"
+    title="Barrels for Your Big Day"
+    lede="Monogrammed ceremony barrels, cocktail-hour bar tables, welcome signs and groomsmen gifts: rustic-elegant pieces that look stunning on the day and become keepsakes for life."
+    image="weddings/wedding-aisle-barrels-concept"
+  />
+
+  <section class="section">
+    <div class="container split">
+      <div class="split-media reveal">
+        <Image src={img('weddings/wedding-monogram-barrels-concept')} alt="Two white-ring wine barrels engraved with the couple’s monogram at an evening reception" widths={[500, 900]} sizes="(max-width: 860px) 100vw, 560px" />
+      </div>
+      <div class="reveal">
+        <span class="eyebrow">Made for the Moment</span>
+        <h2>Pieces you’ll keep long after the last dance</h2>
+        <p class="lede">Wedding barrels don’t go back in a rental truck. After the reception, your monogrammed barrel becomes an end table, bar or planter at home, a daily reminder of the day.</p>
+        <ul class="check-list">
+          <li>Monograms, names &amp; wedding dates</li>
+          <li>Matching pairs for aisles, arches &amp; sweetheart tables</li>
+          <li>Barrel-head welcome &amp; seating signs</li>
+          <li>Bar &amp; cocktail tables</li>
+          <li>Groomsmen &amp; bridal-party gifts</li>
+          <li>Restaurants, bars &amp; venues: branded barrels with your logo</li>
+        </ul>
+        <a class="btn btn--primary" href={`/custom-orders/?type=${encodeURIComponent('Wedding / Event Piece')}`}>Plan Your Wedding Pieces</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sand">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="eyebrow">Ideas &amp; Inspiration</span>
+        <h2>Ways to use barrels at your event</h2>
+      </div>
+      <Gallery pieces={ideas} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow faq">
+      <h2 class="reveal">Planning tips</h2>
+      <details open><summary>How far ahead should we order?</summary><p>For weddings, we recommend reaching out 2–3 months ahead, especially for May through October dates. Smaller gifts can often be done in a few weeks.</p></details>
+      <details><summary>Do you deliver to the venue?</summary><p>Yes. We deliver to venues across Long Island and can coordinate drop-off times with your planner or venue coordinator.</p></details>
+      <details><summary>Can you match our colors or invitation font?</summary><p>Definitely. Send us your invitation or color palette and we’ll design engravings and finishes to match.</p></details>
+    </div>
+  </section>
+
+  <CTABand title="Let’s make your day unforgettable" text="Tell us your date, venue and vision. We’ll put together ideas and a quote for your wedding pieces." image="weddings/wedding-aisle-barrels-concept" />
+</BaseLayout>

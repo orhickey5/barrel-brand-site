@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { img } from '../lib/images';
+import { plans } from '../data/plans';
+import { site, instagramUrl } from '../data/site';
+
+const anyLive = plans.some((p) => p.stripeLink);
+const notifyAction = site.formspreeId ? `https://formspree.io/f/${site.formspreeId}` : '';
+---
+<BaseLayout title="DIY Barrel Build Plans" description="Affordable step-by-step PDF plans for building your own wine barrel furniture, coat racks, sconces, mailboxes and bottle openers." ogImage="furniture/sea-cliff-cabinet-door">
+  <PageHero
+    eyebrow="Build Plans"
+    title="Build It Yourself"
+    lede="Step-by-step PDF plans for our most-loved barrel projects, written for weekend woodworkers. Clear photos, cut lists and the finishing tricks we use in the shop."
+    image="furniture/oakdale-cabinet-open"
+  />
+
+  <section class="section" style="padding-top:3rem">
+    <div class="container">
+      <div class="steps" style="margin-bottom:4rem">
+        <div class="step reveal"><h3>Pick a plan</h3><p>Choose a project that fits your skill level and weekend.</p></div>
+        <div class="step reveal"><h3>Instant download</h3><p>Get your PDF right after checkout, yours to keep and print.</p></div>
+        <div class="step reveal"><h3>Source a barrel</h3><p>Each plan includes tips on finding and prepping a used barrel.</p></div>
+        <div class="step reveal"><h3>Build &amp; share</h3><p>Tag <a href={instagramUrl} target="_blank" rel="noopener">@{site.instagram}</a>. We love seeing your builds!</p></div>
+      </div>
+
+      <div class="grid grid-3">
+        {plans.map((p) => (
+          <article class="product reveal" id={p.id}>
+            <div class="product-media" style="aspect-ratio:4/3">
+              <Image src={img(p.img)} alt={p.title} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" />
+              <span class="badge">PDF Plan</span>
+              <span class="badge badge--level">{p.level}</span>
+            </div>
+            <div class="product-body">
+              <h3>{p.title}</h3>
+              <div class="price">${p.price}<small>{p.time}</small></div>
+              <p>{p.summary}</p>
+              <ul>{p.includes.map((i) => <li>{i}</li>)}</ul>
+              {p.stripeLink
+                ? <a class="btn btn--primary" href={p.stripeLink} target="_blank" rel="noopener">Buy Plan · ${p.price}</a>
+                : <a class="btn btn--navy" href="#notify">Coming Soon · Notify Me</a>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {!anyLive && (
+    <section class="section section--sand" id="notify">
+      <div class="container narrow center reveal">
+        <span class="eyebrow">Launching Soon</span>
+        <h2>Be the first to know</h2>
+        <p class="lede">Our plans are being finalized now. {notifyAction ? "Leave your email" : "Send us a quick text"} and we’ll let you know the day they’re available.</p>
+        {notifyAction ? (
+          <form class="notify" action={notifyAction} method="POST">
+            <label class="sr-only" for="n-email">Email address</label>
+            <input id="n-email" type="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+            <input type="hidden" name="_subject" value="Build plans — notify me" />
+            <button class="btn btn--primary" type="submit">Notify Me</button>
+          </form>
+        ) : (
+          <div class="btn-row" style="justify-content:center">
+            <a class="btn btn--primary" href={`sms:${site.phoneHref}?&body=${encodeURIComponent('Hi! Please let me know when your barrel build plans are available.')}`}>Text Me When They’re Ready</a>
+            <a class="btn btn--ghost" href={instagramUrl} target="_blank" rel="noopener">Follow on Instagram</a>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container narrow faq">
+      <h2 class="reveal">Plan FAQs</h2>
+      <details><summary>What skill level do I need?</summary><p>Each plan is labeled Beginner, Intermediate or Advanced. Beginner plans need only basic hand tools and a drill; advanced plans assume a jigsaw or circular saw and some experience.</p></details>
+      <details><summary>Where do I get a barrel?</summary><p>Wineries, distilleries, garden centers and online marketplaces often sell used barrels. Every plan includes a short guide to choosing a good one and preparing it.</p></details>
+      <details><summary>Can I sell what I build?</summary><p>Absolutely. Build as many as you like for yourself, friends or local sales. We just ask that you don’t resell or share the PDF itself.</p></details>
+      <details><summary>Rather we build it for you?</summary><p>No problem! <a href="/custom-orders/">Request a custom piece</a> and we’ll handle everything.</p></details>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notify { display: flex; gap: .75rem; max-width: 520px; margin: 0 auto; flex-wrap: wrap; }
+  .notify input { flex: 1 1 240px; min-height: 52px; padding: .8rem 1rem; font: inherit; border: 1px solid #cfc6b6; border-radius: var(--radius); background: #fff; }
+</style>

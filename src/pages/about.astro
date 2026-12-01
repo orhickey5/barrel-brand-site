@@ -1,0 +1,64 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Finishes from '../components/Finishes.astro';
+import CTABand from '../components/CTABand.astro';
+import { img } from '../lib/images';
+---
+<BaseLayout title="About" description="Shoreline Barrel Co. handcrafts reclaimed wine and whiskey barrels into one-of-a-kind furniture and decor on Long Island, NY.">
+  <PageHero eyebrow="Our Story" title="Rooted in Oak, Shaped by the Shore" image="furniture/long-island-navy-barrel-lawn" />
+
+  <section class="section">
+    <div class="container split">
+      <div class="reveal">
+        <span class="eyebrow">Shoreline Barrel Co.</span>
+        <h2>A Long Island workshop with a love for old oak</h2>
+        <p class="lede">Shoreline Barrel Co. started with a single retired wine barrel and an idea: that something built to age great wine could become something just as lasting for your home.</p>
+        <p>Today we handcraft reclaimed wine and whiskey barrels into end tables, cabinets, mailboxes, signs, wall racks and gifts for homes, backyards and businesses across Long Island. Every barrel is cleaned, cut, sanded, engraved and sealed by hand in our shop.</p>
+        <p>We keep what makes each barrel special, from the curve of the staves and the original hoops to the marks of the cooper, and add the details that make it yours: your town, your name, your house, your story.</p>
+      </div>
+      <div class="split-media reveal">
+        <Image src={img('brand/logo')} alt="Shoreline Barrel Co. logo: a breaking wave and lighthouse above two barrels" widths={[500, 800]} sizes="(max-width: 860px) 100vw, 500px" style="border-radius:50%;max-width:460px;margin-inline:auto" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sand">
+    <div class="container">
+      <div class="grid grid-3">
+        <div class="reveal"><span class="eyebrow">01 · Reclaimed</span><h3>Every barrel, rescued</h3><p>We give retired wine and whiskey barrels a second life instead of letting them go to waste.</p></div>
+        <div class="reveal"><span class="eyebrow">02 · Handcrafted</span><h3>Made by hand, one at a time</h3><p>No assembly lines. Each piece is built, engraved and finished individually in our Long Island shop.</p></div>
+        <div class="reveal"><span class="eyebrow">03 · Personal</span><h3>Truly one of a kind</h3><p>Your names, places and memories, engraved deep into solid oak and sealed to last for years outdoors.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split split--rev">
+      <div class="split-media reveal">
+        <Image src={img('signs/fire-pit-lid-engraving-detail')} alt="Close-up of fine laser engraving in a whiskey barrel head" widths={[500, 900]} sizes="(max-width: 860px) 100vw, 540px" />
+      </div>
+      <div class="reveal">
+        <span class="eyebrow">The Details</span>
+        <h2>Built to be used, made to last</h2>
+        <ul class="check-list">
+          <li>Solid American &amp; French white oak barrels</li>
+          <li>Deep, high-detail laser engraving</li>
+          <li>Sealed &amp; protected for outdoor use</li>
+          <li>Hand-set leather maker’s tag on every major piece</li>
+          <li>Local delivery &amp; installation on Long Island</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--navy">
+    <div class="container">
+      <div class="section-head center reveal"><span class="eyebrow">Signature Finishes</span><h2>Four styles, endless possibilities</h2></div>
+      <Finishes />
+    </div>
+  </section>
+
+  <CTABand />
+</BaseLayout>

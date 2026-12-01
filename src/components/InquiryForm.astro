@@ -1,0 +1,112 @@
+---
+import { site } from '../data/site';
+import { collections } from '../data/collections';
+
+const action = site.formspreeId ? `https://formspree.io/f/${site.formspreeId}` : '';
+const types = [...collections.map((c) => c.name), 'Wedding / Event Piece', 'In-Stock Shop Item', 'Build Plan Question', 'Something Else'];
+---
+<form class="form-card" id="inquiry-form" action={action || undefined} method="POST" data-phone={site.phoneHref} novalidate>
+  <div class="form-grid">
+    <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required /></div>
+    <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required /></div>
+    <div class="field"><label for="f-email">Email <span class="opt">(optional)</span></label><input id="f-email" name="email" type="email" autocomplete="email" /></div>
+    <div class="field"><label for="f-town">Town</label><input id="f-town" name="town" autocomplete="address-level2" placeholder="e.g. Mattituck" /></div>
+    <div class="field"><label for="f-type">What are you looking for?</label>
+      <select id="f-type" name="type" required>
+        <option value="">Choose one…</option>
+        {types.map((t) => <option>{t}</option>)}
+      </select>
+    </div>
+    <div class="field"><label for="f-finish">Finish <span class="opt">(optional)</span></label>
+      <select id="f-finish" name="finish">
+        <option value="">Not sure yet</option>
+        <option>Natural Oak / White Rings</option>
+        <option>Natural Oak / Black Rings</option>
+        <option>Walnut / White Rings</option>
+        <option>Walnut / Black Rings</option>
+        <option>Original char / rustic</option>
+      </select>
+    </div>
+    <div class="field"><label for="f-budget">Budget <span class="opt">(optional)</span></label>
+      <select id="f-budget" name="budget">
+        <option value="">Prefer not to say</option>
+        <option>Under $100</option><option>$100 – $250</option><option>$250 – $500</option><option>$500 – $1,000</option><option>$1,000+</option>
+      </select>
+    </div>
+    <div class="field"><label for="f-when">Needed by <span class="opt">(optional)</span></label><input id="f-when" name="needed_by" placeholder="e.g. Father’s Day, June wedding" /></div>
+    <div class="field full"><label for="f-details">Tell us about your idea</label>
+      <textarea id="f-details" name="details" required placeholder="Names, numbers or wording to engrave, where it will go, sizes, colors, inspiration photos you can text us…"></textarea>
+    </div>
+    <input type="hidden" name="piece" id="f-piece" />
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true" />
+    <div class="full">
+      <button class="btn btn--primary" type="submit">Send My Request</button>
+      <p class="form-note" style="margin-top:1rem">Prefer to talk? Call or text <a href={`tel:${site.phoneHref}`}>{site.phone}</a>. Have inspiration photos? Text them over after you send this.</p>
+    </div>
+  </div>
+  <div class="form-status" id="form-status" hidden aria-live="polite"></div>
+</form>
+
+<script>
+  const form = document.getElementById('inquiry-form') as HTMLFormElement | null;
+  if (form) {
+    const status = document.getElementById('form-status')!;
+    const params = new URLSearchParams(location.search);
+    const piece = params.get('piece');
+    const type = params.get('type');
+    if (type) (form.elements.namedItem('type') as HTMLSelectElement).value = type;
+    if (piece) {
+      (form.elements.namedItem('piece') as HTMLInputElement).value = piece;
+      const details = form.elements.namedItem('details') as HTMLTextAreaElement;
+      details.value = `I'm interested in: ${piece}.\n\n`;
+    }
+
+    const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      const data = new FormData(form);
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+      if (form.action && form.getAttribute('action')) {
+        btn.disabled = true; btn.textContent = 'Sending…';
+        try {
+          const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error();
+          form.querySelector('.form-grid')!.setAttribute('hidden', '');
+          status.innerHTML = '<div class="notice"><strong>Thank you! Your request is on its way.</strong><br>We’ll be in touch within a day or two, usually sooner.</div>';
+          status.hidden = false;
+          status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch {
+          btn.disabled = false; btn.textContent = 'Send My Request';
+          status.innerHTML = `<div class="notice">Sorry, something went wrong sending your request. Please call or text <a href="tel:${form.dataset.phone}">${form.dataset.phone}</a>.</div>`;
+          status.hidden = false;
+        }
+        return;
+      }
+
+      // No form service connected yet: compose a text message instead.
+      const lines = [
+        `Hi Shoreline Barrel Co.! Custom request from ${data.get('name')}`,
+        `Phone: ${data.get('phone')}`,
+        data.get('email') && `Email: ${data.get('email')}`,
+        data.get('town') && `Town: ${data.get('town')}`,
+        `Looking for: ${data.get('type')}`,
+        data.get('finish') && `Finish: ${data.get('finish')}`,
+        data.get('budget') && `Budget: ${data.get('budget')}`,
+        data.get('needed_by') && `Needed by: ${data.get('needed_by')}`,
+        '',
+        String(data.get('details') || '').trim(),
+      ].filter((l) => l !== null && l !== undefined && l !== false) as string[];
+      const body = lines.join('\n');
+      const sms = `sms:${form.dataset.phone}?&body=${encodeURIComponent(body)}`;
+      status.innerHTML = `<div class="notice"><strong>Almost done: send your request as a text.</strong><br>Tap the button below to open your messages app with everything filled in, or copy it and send it any way you like.<pre>${escape(body)}</pre><div class="btn-row"><a class="btn btn--navy" href="${sms}">Text My Request</a><button type="button" class="btn btn--ghost" data-copy>Copy Message</button></div></div>`;
+      status.hidden = false;
+      status.querySelector('[data-copy]')!.addEventListener('click', async (ev) => {
+        try { await navigator.clipboard.writeText(body); (ev.target as HTMLElement).textContent = 'Copied ✓'; } catch { /* ignore */ }
+      });
+      status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+</script>

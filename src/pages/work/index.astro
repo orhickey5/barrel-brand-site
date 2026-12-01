@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Gallery from '../../components/Gallery.astro';
+import CTABand from '../../components/CTABand.astro';
+import { pieces } from '../../data/pieces';
+---
+<BaseLayout title="Our Work" description="A portfolio of custom wine and whiskey barrel furniture, mailboxes, signs, wall decor and gifts handcrafted on Long Island.">
+  <PageHero
+    eyebrow="Portfolio"
+    title="Our Work"
+    lede="Every piece here was made for a real Long Island home, bar or backyard. Browse by collection and tap any photo to see it up close."
+    image="furniture/long-island-cabinet-door-open"
+  />
+  <section class="section" style="padding-top:3rem">
+    <div class="container">
+      <Gallery pieces={pieces} filters />
+    </div>
+  </section>
+  <CTABand title="Love something you see?" text="Most pieces can be recreated with your own name, town and finish. Tell us what caught your eye." />
+</BaseLayout>

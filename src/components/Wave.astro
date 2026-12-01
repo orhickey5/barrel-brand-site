@@ -1,0 +1,9 @@
+---
+// Hand-drawn-feeling wave edge, echoing the wave in the Shoreline logo.
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<svg class={`wave ${cls}`} viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="currentColor" d="M0 34c80-14 160-22 240-14s160 30 240 30 160-28 240-30 160 22 240 26 160-12 240-22 160-8 240 2v34H0z" />
+  <path fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5" d="M0 22c80-12 160-18 240-10s160 26 240 26 160-24 240-26 160 18 240 22 160-10 240-18 160-6 240 2" />
+</svg>

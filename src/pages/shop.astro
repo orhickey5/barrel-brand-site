@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CTABand from '../components/CTABand.astro';
+import Icon from '../components/Icon.astro';
+import { img } from '../lib/images';
+import { shopItems } from '../data/shop';
+
+const fmt = (n: number) => `$${n.toLocaleString('en-US')}`;
+---
+<BaseLayout title="Shop In-Stock Pieces" description="Shop handcrafted wine and whiskey barrel pieces ready to take home: tables, coat racks, sconces, bottle openers and gifts. Small items ship anywhere in the U.S." ogImage="gifts/engraved-bottle-openers">
+  <PageHero
+    eyebrow="Shop"
+    title="Ready to Take Home"
+    lede="Finished pieces available now. Small items ship anywhere in the U.S.; furniture is delivered locally or picked up on Long Island."
+    image="gifts/engraved-bottle-openers"
+  />
+
+  <section class="section" style="padding-top:3rem" data-shop>
+    <div class="container">
+      <div class="filters" role="group" aria-label="Filter shop items">
+        <button class="chip" aria-pressed="true" data-filter="all">All Items</button>
+        <button class="chip" aria-pressed="false" data-filter="ships">Ships Nationwide</button>
+        <button class="chip" aria-pressed="false" data-filter="local">Furniture &amp; Large Pieces</button>
+      </div>
+
+      <div class="grid grid-3">
+        {shopItems.map((item) => {
+          const buy = item.stripeLink && !item.sold;
+          const ask = `/custom-orders/?type=${encodeURIComponent('In-Stock Shop Item')}&piece=${encodeURIComponent(`${item.title} (${fmt(item.price)})`)}`;
+          return (
+            <article class="product reveal" data-kind={item.ships ? 'ships' : 'local'} id={item.id}>
+              <div class="product-media">
+                <Image src={img(item.img)} alt={item.title} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" />
+                {item.sold ? <span class="badge badge--sold">Sold</span> : <span class="badge">{item.ships ? 'Ships U.S.' : 'Local Delivery'}</span>}
+              </div>
+              <div class="product-body">
+                <h3>{item.title}</h3>
+                <div class="price">{fmt(item.price)}</div>
+                <p>{item.description}</p>
+                <ul>{item.details.map((d) => <li>{d}</li>)}</ul>
+                <div class="ship-note">
+                  {item.ships
+                    ? <><Icon name="truck" /> Ships anywhere in the U.S.</>
+                    : <><Icon name="home" /> Local delivery or pickup on Long Island</>}
+                </div>
+                {item.sold
+                  ? <a class="btn btn--ghost" href={`/custom-orders/?piece=${encodeURIComponent(item.title)}`}>Request One Like It</a>
+                  : buy
+                    ? <a class="btn btn--primary" href={item.stripeLink} target="_blank" rel="noopener">Buy Now</a>
+                    : <a class="btn btn--navy" href={ask}>Ask About This Piece</a>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="notice" style="margin-top:3rem">
+        <strong>Every piece is one of a kind.</strong> Once an item sells it’s gone, but we can almost always build you something similar. Questions about sizing, shipping or delivery? Use “Ask About This Piece” and we’ll get right back to you.
+      </div>
+    </div>
+  </section>
+
+  <CTABand title="Don’t see quite the right piece?" text="Most of what we make is built to order. Tell us what you’re picturing and we’ll make it happen." />
+</BaseLayout>
+
+<script>
+  const root = document.querySelector('[data-shop]')!;
+  const chips = root.querySelectorAll<HTMLButtonElement>('.chip');
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const f = c.dataset.filter!;
+    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    root.querySelectorAll<HTMLElement>('.product').forEach((p) => { p.hidden = f !== 'all' && p.dataset.kind !== f; });
+  }));
+</script>

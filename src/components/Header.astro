@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
+import { collections } from '../data/collections';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const is = (p: string) => (path === p || path.startsWith(p + '/') ? 'page' : undefined);
+---
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Shoreline Barrel Co. — home">
+      <Image src={img('brand/logo')} alt="" width={100} height={100} loading="eager" />
+      <span class="brand-name">Shoreline<small>Barrel Co.</small></span>
+    </a>
+
+    <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav">
+      <span class="sr-only">Menu</span>
+      <Icon name="menu" class="icon-open" />
+    </button>
+
+    <nav class="nav" id="primary-nav" aria-label="Main">
+      <div class="dropdown" id="work-dropdown">
+        <button class="nav-link" aria-expanded="false" aria-haspopup="true" aria-current={is('/work')}>
+          Our Work <Icon name="chevron" class="chev" />
+        </button>
+        <ul class="dropdown-menu">
+          {collections.map((c) => (
+            <li><a href={`/work/${c.slug}/`}>{c.name}<small>{c.short}</small></a></li>
+          ))}
+          <li><a href="/weddings/">Weddings &amp; Events<small>Barrels for your big day</small></a></li>
+          <li><a class="all" href="/work/">View all work →</a></li>
+        </ul>
+      </div>
+      <a class="nav-link" href="/shop/" aria-current={is('/shop')}>Shop</a>
+      <a class="nav-link" href="/plans/" aria-current={is('/plans')}>Build Plans</a>
+      <a class="nav-link" href="/weddings/" aria-current={is('/weddings')}>Weddings</a>
+      <a class="nav-link" href="/about/" aria-current={is('/about')}>About</a>
+      <a class="btn btn--primary nav-cta" href="/custom-orders/">Custom Order</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  const toggle = document.getElementById('menu-toggle')!;
+  const dd = document.getElementById('work-dropdown')!;
+  const ddBtn = dd.querySelector('button')!;
+
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 40);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const closeIcon = '<path d="M6 6l12 12M18 6 6 18"/>';
+  const menuIcon = '<path d="M3 7h18M3 12h18M3 17h18"/>';
+  toggle.addEventListener('click', () => {
+    const open = header.classList.toggle('menu-open');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('svg')!.innerHTML = open ? closeIcon : menuIcon;
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+
+  ddBtn.addEventListener('click', () => {
+    const open = dd.classList.toggle('open');
+    ddBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!dd.contains(e.target as Node)) { dd.classList.remove('open'); ddBtn.setAttribute('aria-expanded', 'false'); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { dd.classList.remove('open'); ddBtn.setAttribute('aria-expanded', 'false'); }
+  });
+</script>

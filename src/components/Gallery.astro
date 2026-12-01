@@ -1,0 +1,97 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { img } from '../lib/images';
+import type { Piece } from '../data/pieces';
+import { collections } from '../data/collections';
+
+interface Props { pieces: Piece[]; filters?: boolean }
+const { pieces, filters = false } = Astro.props;
+
+const items = await Promise.all(
+  pieces.map(async (p) => ({ ...p, meta: img(p.img), full: (await getImage({ src: img(p.img), width: 1600, format: 'webp' })).src })),
+);
+const used = collections.filter((c) => pieces.some((p) => p.collection === c.slug));
+---
+<div class="gallery-wrap" data-gallery>
+  {filters && (
+    <div class="filters" role="group" aria-label="Filter by collection">
+      <button class="chip" aria-pressed="true" data-filter="all">All Work</button>
+      {used.map((c) => <button class="chip" aria-pressed="false" data-filter={c.slug}>{c.name}</button>)}
+    </div>
+  )}
+  <div class="gallery">
+    {items.map((p, i) => (
+      <figure class="gallery-item" data-collection={p.collection}>
+        <button class="gallery-btn" type="button" data-full={p.full} data-title={p.title} data-caption={p.caption} aria-label={`Enlarge photo: ${p.title}`}>
+          <Image src={p.meta} alt={`${p.title} — ${p.caption}`} widths={[400, 700, 1000]} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 400px" loading={i < 3 ? 'eager' : 'lazy'} />
+        </button>
+        <figcaption><strong>{p.title}</strong><span>{p.caption}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <dialog class="lightbox" aria-label="Photo viewer">
+    <button class="lb-btn lb-close" type="button" aria-label="Close">✕</button>
+    <button class="lb-btn lb-prev" type="button" aria-label="Previous photo">‹</button>
+    <figure>
+      <img alt="" />
+      <figcaption><strong></strong><span></span></figcaption>
+    </figure>
+    <button class="lb-btn lb-next" type="button" aria-label="Next photo">›</button>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+    const dialog = root.querySelector('dialog')!;
+    const lbImg = dialog.querySelector('img')!;
+    const lbTitle = dialog.querySelector('figcaption strong')!;
+    const lbCap = dialog.querySelector('figcaption span')!;
+    const buttons = () => [...root.querySelectorAll<HTMLButtonElement>('.gallery-item:not([hidden]) .gallery-btn')];
+    let index = 0;
+
+    const show = (i: number) => {
+      const list = buttons();
+      index = (i + list.length) % list.length;
+      const b = list[index];
+      lbImg.src = b.dataset.full!;
+      lbImg.alt = b.dataset.title!;
+      lbTitle.textContent = b.dataset.title!;
+      lbCap.textContent = b.dataset.caption!;
+    };
+
+    root.querySelector('.gallery')!.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.gallery-btn');
+      if (!b) return;
+      show(buttons().indexOf(b));
+      dialog.showModal();
+    });
+    dialog.querySelector('.lb-close')!.addEventListener('click', () => dialog.close());
+    dialog.querySelector('.lb-prev')!.addEventListener('click', () => show(index - 1));
+    dialog.querySelector('.lb-next')!.addEventListener('click', () => show(index + 1));
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+    let x0 = 0;
+    dialog.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    dialog.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+    });
+
+    // Filters
+    const chips = root.querySelectorAll<HTMLButtonElement>('.chip');
+    const apply = (f: string) => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === f)));
+      root.querySelectorAll<HTMLElement>('.gallery-item').forEach((it) => { it.hidden = f !== 'all' && it.dataset.collection !== f; });
+    };
+    chips.forEach((c) => c.addEventListener('click', () => {
+      apply(c.dataset.filter!);
+      history.replaceState(null, '', c.dataset.filter === 'all' ? location.pathname : `#${c.dataset.filter}`);
+    }));
+    const hash = location.hash.slice(1);
+    if (hash && [...chips].some((c) => c.dataset.filter === hash)) apply(hash);
+  });
+</script>

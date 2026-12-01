@@ -1,0 +1,17 @@
+---
+const finishes = [
+  { name: 'Natural Oak', rings: 'White Rings', wood: '#c48a4c', ring: '#f2f0ea', note: 'Bright & coastal' },
+  { name: 'Natural Oak', rings: 'Black Rings', wood: '#c48a4c', ring: '#24221f', note: 'The classic' },
+  { name: 'Walnut', rings: 'White Rings', wood: '#6b4125', ring: '#f2f0ea', note: 'Rich with contrast' },
+  { name: 'Walnut', rings: 'Black Rings', wood: '#6b4125', ring: '#24221f', note: 'Deep & dramatic' },
+];
+---
+<div class="finish-grid">
+  {finishes.map((f) => (
+    <div class="finish reveal">
+      <div class="swatch" style={`--wood:${f.wood};--ring:${f.ring}`} role="img" aria-label={`${f.name} wood with ${f.rings.toLowerCase()}`}></div>
+      <h3>{f.name}</h3>
+      <p>{f.rings} · {f.note}</p>
+    </div>
+  ))}
+</div>

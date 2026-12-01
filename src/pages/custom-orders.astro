@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import InquiryForm from '../components/InquiryForm.astro';
+import Icon from '../components/Icon.astro';
+import { site, instagramUrl } from '../data/site';
+---
+<BaseLayout title="Custom Orders" description="Request a custom, personalized wine or whiskey barrel piece, handcrafted on Long Island. Call or text 631-804-4204.">
+  <PageHero
+    eyebrow="Custom Orders"
+    title="Let’s Make Something That’s Yours"
+    lede="Tell us about your idea and we’ll follow up with design options, timing and a quote. No obligation, and no idea too big or too small."
+    image="furniture/hill-house-whitewash-barrel"
+  />
+
+  <section class="section" style="padding-top:3.5rem">
+    <div class="container layout">
+      <div>
+        <InquiryForm />
+      </div>
+      <aside class="side reveal">
+        <h3>Talk to us directly</h3>
+        <p>Sometimes a quick conversation is easiest, especially if you have photos to share.</p>
+        <ul class="contact">
+          <li><a class="btn btn--navy" href={`tel:${site.phoneHref}`}><Icon name="phone" /> Call {site.phone}</a></li>
+          <li><a class="btn btn--ghost" href={`sms:${site.phoneHref}`}>Text a Photo</a></li>
+          <li><a class="btn btn--ghost" href={instagramUrl} target="_blank" rel="noopener"><Icon name="instagram" /> DM @{site.instagram}</a></li>
+        </ul>
+        <hr />
+        <h3>Good to know</h3>
+        <ul class="check-list">
+          <li>Most custom pieces take 2–4 weeks</li>
+          <li>Local delivery &amp; pickup across Long Island</li>
+          <li>Small items ship anywhere in the U.S.</li>
+          <li>A deposit reserves your barrel &amp; build slot</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--sand">
+    <div class="container narrow faq">
+      <h2 class="reveal">Frequently asked questions</h2>
+      <details><summary>How much does a custom piece cost?</summary><p>It depends on the piece, size and level of detail. As a guide, small gifts start around $15–$50, wall racks and signs around $75–$150, and full barrel furniture and mailboxes typically $350 and up. We’ll always confirm an exact price before starting.</p></details>
+      <details><summary>How long does it take?</summary><p>Most custom orders are ready in 2–4 weeks. If you have a date in mind (a birthday, holiday or wedding), let us know and we’ll do our best to make it work.</p></details>
+      <details><summary>Do you deliver or ship?</summary><p>Furniture, mailboxes and other large pieces are delivered locally or picked up on Long Island. Smaller items like openers, keychains, signs and racks can ship anywhere in the U.S.</p></details>
+      <details><summary>Can my piece live outdoors?</summary><p>Yes. Outdoor pieces are sealed and protected for Long Island weather. We recommend a fresh coat of sealer every year or two to keep them looking their best, and we’ll tell you exactly what to use.</p></details>
+      <details><summary>Can you engrave a logo or a picture of our house?</summary><p>Absolutely. Send a clear photo or logo file and we’ll turn it into a detailed engraving. House portraits make an unforgettable housewarming or anniversary gift.</p></details>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  .side { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  .side p { color: var(--ink-soft); }
+  .contact { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: .75rem; }
+  .contact .btn { width: 100%; }
+  .contact svg { width: 18px; height: 18px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+</style>

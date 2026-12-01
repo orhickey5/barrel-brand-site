@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
+import { site, instagramUrl } from '../data/site';
+import { collections } from '../data/collections';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container footer-top">
+    <div class="footer-brand">
+      <Image src={img('brand/logo')} alt="Shoreline Barrel Co. logo" width={220} height={220} />
+      <p>Reclaimed wine and whiskey barrels, handcrafted into one-of-a-kind pieces on {site.area}.</p>
+    </div>
+    <div>
+      <h4>Our Work</h4>
+      <ul>
+        {collections.map((c) => <li><a href={`/work/${c.slug}/`}>{c.name}</a></li>)}
+        <li><a href="/weddings/">Weddings &amp; Events</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="/shop/">Shop In-Stock</a></li>
+        <li><a href="/plans/">Build Plans</a></li>
+        <li><a href="/custom-orders/">Custom Orders</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Get in Touch</h4>
+      <ul>
+        <li><a class="contact-line" href={`tel:${site.phoneHref}`}><Icon name="phone" /> {site.phone}</a></li>
+        <li><a class="contact-line" href={instagramUrl} target="_blank" rel="noopener"><Icon name="instagram" /> @{site.instagram}</a></li>
+        {site.facebook && <li><a class="contact-line" href={site.facebook} target="_blank" rel="noopener"><Icon name="facebook" /> Facebook</a></li>}
+        {site.email && <li><a class="contact-line" href={`mailto:${site.email}`}><Icon name="mail" /> {site.email}</a></li>}
+        <li><span class="contact-line"><Icon name="pin" /> Proudly made on Long Island, NY</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {year} {site.name}. All rights reserved.</span>
+    <span>Handcrafted from reclaimed wine &amp; whiskey barrels.</span>
+  </div>
+</footer>

@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
+interface Props { title?: string; text?: string; image?: string }
+const {
+  title = 'Have a piece in mind?',
+  text = 'Tell us your town, your name, your idea. We’ll design something that’s yours alone, built by hand from a barrel with a story.',
+  image = 'furniture/charred-oak-barrel-deck',
+} = Astro.props;
+---
+<section class="cta-band section">
+  <div class="bg"><Image src={img(image)} alt="" widths={[800, 1600]} sizes="100vw" /></div>
+  <div class="container narrow reveal">
+    <span class="eyebrow" style="color:#f0c690">Custom Orders</span>
+    <h2>{title}</h2>
+    <p>{text}</p>
+    <div class="btn-row" style="justify-content:center">
+      <a class="btn btn--primary" href="/custom-orders/">Start a Custom Order</a>
+      <a class="btn btn--light" href="/shop/">Shop In-Stock Pieces</a>
+    </div>
+  </div>
+</section>
