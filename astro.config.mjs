@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 // Update `site` once a custom domain is connected (e.g. https://shorelinebarrelco.com)
 export default defineConfig({
-  site: 'https://barrel-brand-site.vercel.app',
+  site: 'https://shorelinebarrelco.com',
   integrations: [sitemap()],
   image: { responsiveStyles: false },
 });
