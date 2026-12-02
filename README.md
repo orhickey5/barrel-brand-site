@@ -11,7 +11,7 @@ Built with [Astro](https://astro.build) as a fast static site, ready to host fre
 | Home | `/` | Brand intro, collections, featured work, finishes, process |
 | Our Work | `/work/` | Full portfolio with filters + lightbox |
 | Collection pages | `/work/barrel-furniture/` etc. | One page per collection |
-| Shop | `/shop/`, `/shop/<item>/` | Products with personalization, photo upload & Stripe checkout |
+| Shop | `/shop/`, `/shop/<item>/` | Products with a request form: email, personalization & photo upload |
 | Weddings & Events | `/weddings/` | Wedding / event landing page |
 | About | `/about/` | Story & craftsmanship |
 | Custom Orders | `/custom-orders/` | Inquiry form + FAQ |
@@ -53,32 +53,19 @@ Edit `src/data/shop.ts`: title, `price` (whole dollars), photos (`images`, in `s
 details and the personalization hint. Each item gets its own page at `/shop/<id>/`.
 Add a small checkout thumbnail at `public/shop-thumbs/<id>.jpg`. Set `soldOut: true` to pause an item.
 
-### How online orders work
-1. On a product page the customer types personalization notes, optionally attaches a photo, and taps **Buy Now**.
-2. The site uploads the photo to Vercel Blob storage and opens a secure **Stripe Checkout** page
-   with the price, **free U.S. shipping**, address and phone collection.
-3. After paying, they land on `/order/thanks/` and Stripe emails them a receipt.
-4. You see the order in the Stripe dashboard (**Payments**). The **Description** and **Metadata**
-   show the personalization note and a `photo_url` link to their photo.
+### How shop requests work
+1. On a product page the customer enters their **name, email** (and optional phone),
+   personalization notes, quantity, and can attach a photo. They tap **Send My Request**. No payment is taken.
+2. The photo is shrunk in their browser and stored in Vercel Blob; the request is emailed to you
+   (via Formspree) with all details and a link to the photo. Hit **Reply** to answer the customer directly.
+3. You email them the final price and how to pay (Venmo, Zelle, PayPal, a Square/Stripe payment link, cash on pickup…).
 
-Until the Stripe key below is added, **Buy Now** offers to "Send as an Order Request" instead.
+Until Formspree is set up (below), the form turns the request into a ready-to-send **text message** to your phone
+(including the photo link), so no request is lost.
 
-### Turn on online payments (Stripe)
-1. In the Stripe dashboard, **activate your account** (business details, identity, bank account for payouts).
-2. **Developers → API keys** → create a **restricted key** with *Checkout Sessions: Write*
-   (or use the standard **Secret key**). Never share it in chat or email.
-3. In Vercel: **Project → Settings → Environment Variables** → add `STRIPE_SECRET_KEY` = that key,
-   for **Production**. (Optional: add a `sk_test_…` key for **Preview** to test with fake cards on the demo.)
-4. Redeploy (or ask Claude to publish). **Buy Now** now opens Stripe Checkout.
-5. Recommended Stripe settings: **Settings → Customer emails → Successful payments** (receipts) and
-   **Settings → Team & security → Notifications → Successful payments** (an email for each order).
-
-**Sales tax:** set up Stripe Tax (add your NY registration), then add the Vercel environment variable
-`STRIPE_AUTOMATIC_TAX` = `true` and redeploy. Tax is then added at checkout from the shipping address.
-
-### Turn on the contact form (email delivery)
-Until this is set up, the inquiry form turns the customer's answers into a ready-to-send **text message** to your phone.
-To receive form submissions by email instead:
+### Turn on email delivery for the shop and custom-order forms
+Until this is set up, both forms turn the customer's answers into a ready-to-send **text message** to your phone.
+To receive them by email instead (one Formspree form handles both):
 1. Create a free account at [formspree.io](https://formspree.io) and add a new form.
 2. Copy the form ID (the part after `/f/` in the endpoint URL).
 3. Paste it into `formspreeId` in `src/data/site.ts`.

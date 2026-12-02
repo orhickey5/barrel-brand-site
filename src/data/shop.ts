@@ -1,11 +1,12 @@
 // ─────────────────────────────────────────────────────────────
-//  SHOP — pieces customers can order and pay for online (Stripe).
+//  SHOP — pieces customers can request. Each product page has a request form
+//  (name, email, phone, personalization, photo) that is emailed to you via Formspree;
+//  you reply with the final price and how to pay.
 //  • price is in whole US dollars. Change it here and the site + checkout update.
 //  • images: keys of photos in src/assets/shop/ (first one is the main photo).
-//  • thumb: small image in public/shop-thumbs/ shown on the Stripe checkout page.
-//  • Every order includes FREE U.S. SHIPPING and an optional personalization
-//    note + photo, which appear on the order in your Stripe dashboard.
-//  • soldOut: true hides the Buy button and shows "Request one like it".
+//  • thumb: small square-ish preview image in public/shop-thumbs/.
+//  • Every piece includes FREE U.S. SHIPPING (shown on the site).
+//  • soldOut: true replaces the form with a "Request one like it" button.
 // ─────────────────────────────────────────────────────────────
 export interface ShopItem {
   id: string;
