@@ -15,5 +15,8 @@
     "@vercel/blob": "^1.1.1",
     "astro": "^5.18.2",
     "stripe": "^17.7.0"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

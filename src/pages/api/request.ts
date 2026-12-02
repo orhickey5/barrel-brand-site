@@ -79,3 +79,6 @@ export const POST: APIRoute = async ({ request }) => {
     return json(502, { error: 'send_failed', photoUrl, message: 'We couldn’t send your request just now.' });
   }
 };
+
+// Direct visits (GET) get a simple answer instead of falling through to the 404 renderer.
+export const GET: APIRoute = () => json(405, { error: 'method_not_allowed', message: 'Use the request form on a shop page.' });
