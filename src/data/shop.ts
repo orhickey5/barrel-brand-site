@@ -78,7 +78,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'barrel-head-mirror',
     title: 'Barrel Head Mirror',
-    price: 185,
+    price: 225,
     images: ['shop/mirror-1'],
     focus: 'center 55%',
     thumb: '/shop-thumbs/barrel-head-mirror.jpg',
@@ -88,8 +88,8 @@ export const shopItems: ShopItem[] = [
   },
   {
     id: 'engraved-barrel-top',
-    title: 'Personalized Barrel Top',
-    price: 165,
+    title: 'Personalized Barrel Head',
+    price: 295,
     images: ['shop/barrel-top-1'],
     thumb: '/shop-thumbs/engraved-barrel-top.jpg',
     summary: 'The head of a wine barrel, engraved with your family name and an important date. A wedding, anniversary or housewarming keepsake.',
@@ -99,7 +99,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'custom-barrel-stave-sign',
     title: 'Custom Barrel Stave Sign',
-    price: 75,
+    price: 185,
     images: ['shop/stave-sign-1', 'signs/tiki-brausch-stave-sign'],
     thumb: '/shop-thumbs/custom-barrel-stave-sign.jpg',
     summary: 'A hand-painted barrel stave sign with your town and its coordinates, your bar’s name or your family name, finished in the color of your choice.',
@@ -109,7 +109,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'wall-mount-bottle-opener',
     title: 'Wall-Mount Bottle Opener',
-    price: 45,
+    price: 55,
     images: ['shop/wall-opener-1', 'gifts/wall-mount-bottle-opener-post'],
     thumb: '/shop-thumbs/wall-mount-bottle-opener.jpg',
     summary: 'An engraved barrel stave with a cast-iron opener. Mount it by the grill, the bar or the garage fridge.',
@@ -119,7 +119,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'barrel-stave-bottle-opener',
     title: 'Engraved Bottle Opener',
-    price: 25,
+    price: 29,
     images: ['shop/openers-1', 'gifts/engraved-bottle-openers'],
     thumb: '/shop-thumbs/barrel-stave-bottle-opener.jpg',
     summary: 'A handheld opener cut from a barrel stave and engraved with a flag and landscape design, or with a name. A great groomsmen gift.',
