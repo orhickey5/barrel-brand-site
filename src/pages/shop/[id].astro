@@ -1,0 +1,212 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { img } from '../../lib/images';
+import { shopItems, FREE_SHIPPING_NOTE, LEAD_TIME, type ShopItem } from '../../data/shop';
+import { site, instagramUrl } from '../../data/site';
+
+export function getStaticPaths() {
+  return shopItems.map((item) => ({ params: { id: item.id }, props: { item } }));
+}
+const { item } = Astro.props as { item: ShopItem };
+const photos = await Promise.all(item.images.map(async (k) => ({ meta: img(k), large: (await getImage({ src: img(k), width: 1400, format: 'webp' })).src })));
+const others = shopItems.filter((o) => o.id !== item.id).slice(0, 3);
+const requestHref = `/custom-orders/?type=${encodeURIComponent('In-Stock Shop Item')}&piece=${encodeURIComponent(item.title)}`;
+---
+<BaseLayout title={item.title} description={`${item.summary} $${item.price}, free U.S. shipping.`} ogImage={item.images[0]}>
+  <section class="section pd">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop/">Shop</a> / <span>{item.title}</span></nav>
+      <div class="pd-grid">
+        <!-- Gallery -->
+        <div class="pd-gallery">
+          <div class="pd-main">
+            <Image id="pd-main-img" src={photos[0].meta} alt={item.title} widths={[600, 900, 1200]} sizes="(max-width: 900px) 100vw, 640px" loading="eager" />
+          </div>
+          {photos.length > 1 && (
+            <div class="pd-thumbs" role="group" aria-label="More photos">
+              {photos.map((p, i) => (
+                <button type="button" class:list={['pd-thumb', i === 0 && 'is-active']} data-large={p.large} aria-label={`Show photo ${i + 1}`}>
+                  <Image src={p.meta} alt="" widths={[200]} sizes="120px" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <!-- Details + order form -->
+        <div class="pd-info">
+          <h1>{item.title}</h1>
+          <div class="pd-price">${item.price} <span>+ free shipping</span></div>
+          <p class="lede">{item.summary}</p>
+          <ul class="check-list">{item.details.map((d) => <li>{d}</li>)}</ul>
+          <ul class="pd-perks">
+            <li><Icon name="truck" /> {FREE_SHIPPING_NOTE}</li>
+            <li><Icon name="home" /> {LEAD_TIME}</li>
+          </ul>
+
+          {item.soldOut ? (
+            <a class="btn btn--primary" href={requestHref}>Sold Out — Request One Like It</a>
+          ) : (
+            <form class="form-card pd-form" id="order-form" data-id={item.id} data-request={requestHref} novalidate>
+              <h2 class="pd-form-title">Make it yours</h2>
+              <div class="field">
+                <label for="o-note">Personalization &amp; notes <span class="opt">(optional)</span></label>
+                <textarea id="o-note" name="personalization" maxlength="1000" placeholder={item.personalizeHint}></textarea>
+                <small class="pd-count"><span id="o-count">0</span>/1000</small>
+              </div>
+              <div class="field">
+                <label for="o-photo">Attach a photo <span class="opt">(optional: a logo, font, room or inspiration)</span></label>
+                <label class="pd-drop" for="o-photo">
+                  <input id="o-photo" name="photo" type="file" accept="image/*" />
+                  <span class="pd-drop-text" id="o-photo-text"><Icon name="camera" /> Tap to choose a photo</span>
+                  <img id="o-preview" alt="" hidden />
+                </label>
+              </div>
+              <div class="pd-row">
+                <div class="field pd-qty">
+                  <label for="o-qty">Quantity</label>
+                  <select id="o-qty" name="quantity">{[1, 2, 3, 4, 5].map((n) => <option>{n}</option>)}</select>
+                </div>
+                <button class="btn btn--primary pd-buy" type="submit">Buy Now · ${item.price}</button>
+              </div>
+              <input type="text" name="company" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true" />
+              <p class="form-note">Secure checkout by Stripe. Your personalization and photo are attached to your order, and we’ll reach out to confirm details before we start building.</p>
+              <div class="form-status" id="o-status" hidden aria-live="polite"></div>
+            </form>
+          )}
+
+          <p class="form-note" style="margin-top:1.25rem">Questions first? Call or text <a href={`tel:${site.phoneHref}`}>{site.phone}</a> or DM <a href={instagramUrl} target="_blank" rel="noopener">@{site.instagram}</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sand">
+    <div class="container">
+      <div class="section-head"><span class="eyebrow">You may also like</span><h2>More from the shop</h2></div>
+      <div class="grid grid-3">
+        {others.map((o) => (
+          <a class="collection-card" href={`/shop/${o.id}/`} style="aspect-ratio:4/3">
+            <Image src={img(o.images[0])} alt="" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" />
+            <div class="body"><h3>{o.title}</h3><span>${o.price} · free shipping</span></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .pd { padding-top: 2.5rem; }
+  .crumbs { font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 1.5rem; }
+  .crumbs a { text-decoration: none; }
+  .pd-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  @media (max-width: 900px) { .pd-grid { grid-template-columns: 1fr; } }
+  .pd-gallery { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  @media (max-width: 900px) { .pd-gallery { position: static; } }
+  .pd-main { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-lg); background: var(--sand); }
+  .pd-main :global(img) { width: 100%; height: auto; transition: opacity .25s; }
+  .pd-thumbs { display: flex; gap: .75rem; margin-top: .9rem; }
+  .pd-thumb { width: 96px; aspect-ratio: 4 / 3; padding: 0; border: 2px solid transparent; border-radius: var(--radius); overflow: hidden; cursor: pointer; background: none; opacity: .7; transition: opacity .2s, border-color .2s; }
+  .pd-thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .pd-thumb.is-active, .pd-thumb:hover { opacity: 1; border-color: var(--oak); }
+
+  .pd-info h1 { font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 500; }
+  .pd-price { font-family: var(--font-display); font-size: 2.2rem; color: var(--oak-deep); font-weight: 600; margin-bottom: 1rem; }
+  .pd-price span { font-family: var(--font-body); font-size: .9rem; color: var(--ink-soft); font-weight: 400; }
+  .pd-perks { list-style: none; padding: 0; margin: 0 0 1.75rem; display: grid; gap: .45rem; color: var(--navy); }
+  .pd-perks li { display: flex; gap: .5rem; align-items: center; }
+  .pd-perks :global(.icon) { color: var(--oak); }
+
+  .pd-form { padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: 1.1rem; }
+  .pd-form-title { font-size: 1.6rem; margin: 0; }
+  .pd-count { display: block; text-align: right; color: var(--ink-soft); font-size: .8rem; margin-top: .3rem; }
+  .pd-drop { position: relative; display: grid; place-items: center; gap: .5rem; min-height: 110px; padding: 1rem; border: 1.5px dashed #cfc6b6; border-radius: var(--radius); background: var(--paper); cursor: pointer; text-align: center; color: var(--navy); transition: border-color .2s, background .2s; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 1rem; }
+  .pd-drop:hover { border-color: var(--oak); background: #fff; }
+  .pd-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .pd-drop-text { display: inline-flex; align-items: center; gap: .5rem; }
+  .pd-drop img { max-height: 160px; width: auto; border-radius: 3px; }
+  .pd-row { display: flex; gap: 1rem; align-items: end; }
+  .pd-qty { width: 110px; flex: none; }
+  .pd-buy { flex: 1; }
+  .pd-buy[disabled] { opacity: .6; pointer-events: none; }
+</style>
+
+<script>
+  // Gallery thumbnails
+  const main = document.getElementById('pd-main-img') as HTMLImageElement | null;
+  document.querySelectorAll<HTMLButtonElement>('.pd-thumb').forEach((b) => b.addEventListener('click', () => {
+    if (!main) return;
+    document.querySelectorAll('.pd-thumb').forEach((t) => t.classList.toggle('is-active', t === b));
+    main.removeAttribute('srcset');
+    main.src = b.dataset.large!;
+  }));
+
+  const form = document.getElementById('order-form') as HTMLFormElement | null;
+  if (form) {
+    const note = form.querySelector<HTMLTextAreaElement>('#o-note')!;
+    const count = document.getElementById('o-count')!;
+    const fileInput = form.querySelector<HTMLInputElement>('#o-photo')!;
+    const preview = document.getElementById('o-preview') as HTMLImageElement;
+    const fileText = document.getElementById('o-photo-text')!;
+    const status = document.getElementById('o-status')!;
+    const buy = form.querySelector<HTMLButtonElement>('.pd-buy')!;
+    const buyLabel = buy.textContent!;
+    note.addEventListener('input', () => { count.textContent = String(note.value.length); });
+
+    // Downscale photos in the browser so uploads stay small and fast (and under the server limit).
+    let prepared: Blob | null = null;
+    const shrink = async (file: File): Promise<Blob> => {
+      try {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+        c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+        return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej()), 'image/jpeg', 0.85));
+      } catch {
+        return file; // browser can't decode it (e.g. HEIC on some devices): send as-is
+      }
+    };
+    fileInput.addEventListener('change', async () => {
+      const f = fileInput.files?.[0];
+      prepared = null; preview.hidden = true;
+      if (!f) { fileText.lastChild!.textContent = ' Tap to choose a photo'; return; }
+      fileText.lastChild!.textContent = ` ${f.name}`;
+      prepared = await shrink(f);
+      preview.src = URL.createObjectURL(prepared); preview.hidden = false;
+    });
+
+    const show = (html: string) => { status.innerHTML = `<div class="notice">${html}</div>`; status.hidden = false; };
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.hidden = true;
+      const data = new FormData(form);
+      data.set('id', form.dataset.id!);
+      data.delete('photo');
+      if (prepared) {
+        if (prepared.size > 4 * 1024 * 1024) { show('That photo is too large. Please choose one under 4 MB, or text it to us after ordering.'); return; }
+        data.append('photo', prepared, 'photo.jpg');
+      }
+      buy.disabled = true; buy.textContent = 'Opening secure checkout…';
+      try {
+        const res = await fetch('/api/checkout', { method: 'POST', body: data });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && body.url) { window.location.href = body.url; return; }
+        if (body.error === 'not_configured') {
+          const href = `${form.dataset.request}&note=${encodeURIComponent(note.value)}`;
+          show(`<strong>Online checkout is coming soon.</strong> You can still order this piece: send it as a request and we’ll follow up with a payment link.<div class="btn-row" style="margin-top:.75rem"><a class="btn btn--navy" href="${esc(href)}">Send as an Order Request</a></div>`);
+        } else {
+          show(esc(body.message || 'Something went wrong. Please try again.'));
+        }
+      } catch {
+        show('We couldn’t reach checkout. Please check your connection and try again.');
+      }
+      buy.disabled = false; buy.textContent = buyLabel;
+    });
+  }
+</script>

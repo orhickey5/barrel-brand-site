@@ -1,104 +1,78 @@
 // ─────────────────────────────────────────────────────────────
-//  SHOP — items you have in stock right now.
-//  • PRICES, SIZES AND DETAILS BELOW ARE PLACEHOLDERS — update before launch.
-//  • stripeLink: paste a Stripe Payment Link (https://buy.stripe.com/...)
-//    and the button automatically becomes "Buy Now". Leave '' to show
-//    "Ask About This Piece", which opens the inquiry form pre-filled.
-//  • ships: true  = small item, ships anywhere in the U.S.
-//    ships: false = large piece, local delivery / pickup on Long Island.
-//  • sold: true   = shows a "Sold" ribbon and disables the button.
+//  SHOP — pieces customers can order and pay for online (Stripe).
+//  • price is in whole US dollars. Change it here and the site + checkout update.
+//  • images: keys of photos in src/assets/shop/ (first one is the main photo).
+//  • thumb: small image in public/shop-thumbs/ shown on the Stripe checkout page.
+//  • Every order includes FREE U.S. SHIPPING and an optional personalization
+//    note + photo, which appear on the order in your Stripe dashboard.
+//  • soldOut: true hides the Buy button and shows "Request one like it".
 // ─────────────────────────────────────────────────────────────
 export interface ShopItem {
   id: string;
   title: string;
   price: number;
-  img: string;
-  description: string;
+  images: string[];
+  thumb: string;
+  summary: string;
   details: string[];
-  ships: boolean;
-  stripeLink: string;
-  sold?: boolean;
+  personalizeHint: string;
+  soldOut?: boolean;
 }
+
+export const FREE_SHIPPING_NOTE = 'Free shipping anywhere in the U.S.';
+export const LEAD_TIME = 'Handmade to order. Ships in 1–2 weeks.';
 
 export const shopItems: ShopItem[] = [
   {
-    id: 'long-island-end-table',
-    title: 'Long Island Barrel End Table',
-    price: 425,
-    img: 'furniture/long-island-natural-end-table',
-    description: 'Natural oak wine barrel engraved with LONG ISLAND and a white Island silhouette.',
-    details: ['Approx. 35″ tall × 23″ wide', 'Natural oak, silver rings', 'Sealed for indoor/outdoor use'],
-    ships: false,
-    stripeLink: '',
-  },
-  {
-    id: 'charred-oak-side-table',
-    title: 'Charred Oak Barrel Side Table',
-    price: 375,
-    img: 'furniture/charred-oak-barrel-ironwork',
-    description: 'A deeply toasted bourbon barrel with its original char and hoops.',
-    details: ['Approx. 35″ tall × 23″ wide', 'Dark natural char finish', 'Ready for the deck or den'],
-    ships: false,
-    stripeLink: '',
-  },
-  {
-    id: 'stave-coat-hat-rack',
-    title: 'Stave Coat & Hat Rack',
+    id: 'stave-entryway-coat-rack',
+    title: 'Barrel Stave Coat Rack',
     price: 95,
-    img: 'wall-decor/stave-coat-and-hat-rack',
-    description: 'A curved barrel stave with four iron hooks. The entryway upgrade you’ll use every day.',
-    details: ['Approx. 36″ long', '4 hooks, mounting hardware included', 'Satin clear finish'],
-    ships: true,
-    stripeLink: '',
+    images: ['shop/coat-2', 'shop/coat-1'],
+    thumb: '/shop-thumbs/stave-entryway-coat-rack.jpg',
+    summary: 'A full-length French oak wine barrel stave with four brushed-steel J-hooks: the entryway upgrade you’ll use every day.',
+    details: ['Solid oak barrel stave, approx. 36″ long', '4 brushed stainless steel hooks', 'Sanded smooth & sealed with a satin finish', 'Mounting hardware included'],
+    personalizeHint: 'e.g. engrave “The Smiths · Est. 2019”, 5 hooks instead of 4, a darker stain…',
   },
   {
-    id: 'stave-tie-rack',
-    title: 'Stave Tie & Belt Rack',
-    price: 75,
-    img: 'wall-decor/stave-tie-rack',
-    description: 'Keeps ties, belts and scarves organized and easy to grab.',
-    details: ['Approx. 24″ long', 'Brushed hooks', 'Mounting hardware included'],
-    ships: true,
-    stripeLink: '',
+    id: 'stave-hat-and-tie-rack',
+    title: 'Hat & Tie Rack with Steel Hoop Bands',
+    price: 89,
+    images: ['shop/hat-tie-1', 'shop/hat-tie-2'],
+    thumb: '/shop-thumbs/stave-hat-and-tie-rack.jpg',
+    summary: 'Light oak stave wrapped with two pieces of the barrel’s original steel hoop. Perfect for caps, ties, belts or leashes.',
+    details: ['Natural oak stave with original hoop accents', '4 stainless steel hooks', 'Approx. 30″ long', 'Mounting hardware included'],
+    personalizeHint: 'e.g. engrave a name or team, change the number of hooks…',
   },
   {
-    id: 'stave-wall-sconce',
-    title: 'Barrel Stave Wall Sconce',
-    price: 140,
-    img: 'wall-decor/stave-wall-sconce',
-    description: 'A single stave and hoop turned into warm accent lighting.',
-    details: ['Approx. 34″ tall', 'Warm-white LED', 'Wall-mount hardware included'],
-    ships: true,
-    stripeLink: '',
+    id: 'barrel-stave-medal-rack',
+    title: 'Medal & Lanyard Display Rack',
+    price: 79,
+    images: ['shop/medal-1', 'shop/medal-2'],
+    thumb: '/shop-thumbs/barrel-stave-medal-rack.jpg',
+    summary: 'A charred, character-rich stave, complete with its original bung hole, that shows off race medals, sports awards and lanyards.',
+    details: ['Toasted & charred oak with its original bung hole', '6 matte black hooks', 'Approx. 36″ long', 'Mounting hardware included'],
+    personalizeHint: 'e.g. engrave the athlete’s name and sport, more hooks for a big collection…',
   },
   {
-    id: 'wall-mount-opener',
-    title: 'Wall-Mount Bottle Opener',
+    id: 'stave-key-rack',
+    title: 'Barrel Stave Key Rack',
     price: 45,
-    img: 'gifts/wall-mount-bottle-opener',
-    description: 'Engraved barrel stave with a cast-iron opener. Mount it by the grill or the bar.',
-    details: ['Approx. 14″ tall', 'Cast-iron opener', 'Can be personalized'],
-    ships: true,
-    stripeLink: '',
+    images: ['shop/key-1', 'shop/key-2'],
+    thumb: '/shop-thumbs/stave-key-rack.jpg',
+    summary: 'A compact oak key rack for the front door or mudroom. Keys, leashes and bracelets finally have a home.',
+    details: ['Solid oak barrel stave, approx. 14″ long', '3 brushed stainless steel hooks', 'Mounting hardware included', 'Makes a great housewarming gift'],
+    personalizeHint: 'e.g. engrave your family name or house number…',
   },
   {
-    id: 'flag-bottle-opener',
-    title: 'Flag Handheld Bottle Opener',
-    price: 28,
-    img: 'gifts/stave-bottle-opener-flags',
-    description: 'Pocket-size stave opener engraved with the American flag.',
-    details: ['Approx. 7″ long', 'Stainless opener ring', 'Great groomsmen gift'],
-    ships: true,
-    stripeLink: '',
-  },
-  {
-    id: 'stave-keychain',
-    title: 'Barrel Stave Keychain',
-    price: 15,
-    img: 'gifts/stave-keychains',
-    description: 'A small piece of real wine barrel oak, engraved and sealed.',
-    details: ['Approx. 4″ long', 'Split-ring hardware', 'Add initials for +$5'],
-    ships: true,
-    stripeLink: '',
+    id: 'barrel-stave-wall-sconce',
+    title: 'Barrel Stave Wall Sconce',
+    price: 149,
+    images: ['shop/sconce-1'],
+    thumb: '/shop-thumbs/barrel-stave-wall-sconce.jpg',
+    summary: 'A single wine-barrel stave turned into warm accent lighting, with an adjustable white LED spotlight.',
+    details: ['Charred oak barrel stave, approx. 30″ tall', 'Adjustable warm-white LED light', 'Mounting hardware included', 'A cozy glow for hallways, bars & bedrooms'],
+    personalizeHint: 'e.g. black instead of white light, an engraved name or date…',
   },
 ];
+
+export const shopItem = (id: string) => shopItems.find((i) => i.id === id);

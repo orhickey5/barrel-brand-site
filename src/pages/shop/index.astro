@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CTABand from '../../components/CTABand.astro';
+import Icon from '../../components/Icon.astro';
+import { img } from '../../lib/images';
+import { shopItems, FREE_SHIPPING_NOTE, LEAD_TIME } from '../../data/shop';
+---
+<BaseLayout title="Shop" description="Shop handcrafted wine-barrel stave coat racks, hat racks, key racks, medal displays and wall sconces. Personalize yours, with free U.S. shipping." ogImage="shop/coat-2">
+  <PageHero
+    eyebrow="Shop"
+    title="Handcrafted Barrel Pieces"
+    lede="Made from reclaimed French oak wine barrels, personalized just for you, with free shipping anywhere in the U.S."
+    image="shop/medal-1"
+  />
+
+  <section class="section" style="padding-top:3rem">
+    <div class="container">
+      <ul class="perks reveal" aria-label="Why order from us">
+        <li><Icon name="truck" /> {FREE_SHIPPING_NOTE}</li>
+        <li><Icon name="home" /> {LEAD_TIME}</li>
+        <li><Icon name="pin" /> Personalize any piece: names, dates, logos</li>
+      </ul>
+
+      <div class="grid grid-3">
+        {shopItems.map((item) => (
+          <a class="product product--link reveal" href={`/shop/${item.id}/`}>
+            <div class="product-media">
+              <Image src={img(item.images[0])} alt={item.title} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" />
+              {item.soldOut ? <span class="badge badge--sold">Sold Out</span> : <span class="badge">Free Shipping</span>}
+            </div>
+            <div class="product-body">
+              <h3>{item.title}</h3>
+              <div class="price">${item.price}</div>
+              <p>{item.summary}</p>
+              <span class="btn btn--navy">{item.soldOut ? 'Request One Like It' : 'Personalize & Order'}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="notice" style="margin-top:3rem">
+        <strong>Every stave is one of a kind.</strong> Grain, char marks and color vary from barrel to barrel, which is what makes each piece special. Looking for something bigger, like a table, a mailbox or a sign? <a href="/custom-orders/">Request a custom piece</a>.
+      </div>
+    </div>
+  </section>
+
+  <CTABand title="Don’t see quite the right piece?" text="Most of what we make is built to order. Tell us what you’re picturing and we’ll make it happen." />
+</BaseLayout>
+
+<style>
+  .perks { list-style: none; padding: 0; margin: 0 0 2.5rem; display: flex; flex-wrap: wrap; gap: .75rem 2rem; color: var(--navy); font-size: 1rem; }
+  .perks li { display: flex; align-items: center; gap: .5rem; }
+  .perks :global(.icon) { color: var(--oak); width: 1.3em; height: 1.3em; }
+  .product--link { text-decoration: none; color: inherit; }
+  .product--link .product-media { aspect-ratio: 4 / 3; }
+  .product--link .product-media :global(img) { object-position: center 35%; }
+  .product--link:hover { color: inherit; }
+  .product--link:hover .btn { background: var(--navy-deep); }
+</style>

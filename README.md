@@ -11,7 +11,7 @@ Built with [Astro](https://astro.build) as a fast static site, ready to host fre
 | Home | `/` | Brand intro, collections, featured work, finishes, process |
 | Our Work | `/work/` | Full portfolio with filters + lightbox |
 | Collection pages | `/work/barrel-furniture/` etc. | One page per collection |
-| Shop | `/shop/` | In-stock items for sale |
+| Shop | `/shop/`, `/shop/<item>/` | Products with personalization, photo upload & Stripe checkout |
 | Weddings & Events | `/weddings/` | Wedding / event landing page |
 | About | `/about/` | Story & craftsmanship |
 | Custom Orders | `/custom-orders/` | Inquiry form + FAQ |
@@ -32,7 +32,7 @@ All the content lives in a few simple files in `src/data/`:
 |---|---|
 | `site.ts` | Phone, Instagram, email, Facebook, form ID |
 | `pieces.ts` | Portfolio photos (Our Work) |
-| `shop.ts` | In-stock items, prices, Stripe links, sold status |
+| `shop.ts` | Shop items, prices, photos, sold-out status |
 | `collections.ts` | Collection names, intros, cover photos |
 
 ### Add a new portfolio piece
@@ -48,15 +48,33 @@ Put the new photo in `src/assets/` and change `HERO_IMAGE` at the top of `src/co
 (e.g. `'furniture/my-new-photo'`). Portrait (tall) photos look best. The rotating words in the headline
 are listed on the line below it.
 
-### Add / sell a shop item
-Add an entry in `src/data/shop.ts`. Mark it `sold: true` when it sells.
+### Add / change a shop item
+Edit `src/data/shop.ts`: title, `price` (whole dollars), photos (`images`, in `src/assets/shop/`),
+details and the personalization hint. Each item gets its own page at `/shop/<id>/`.
+Add a small checkout thumbnail at `public/shop-thumbs/<id>.jpg`. Set `soldOut: true` to pause an item.
+
+### How online orders work
+1. On a product page the customer types personalization notes, optionally attaches a photo, and taps **Buy Now**.
+2. The site uploads the photo to Vercel Blob storage and opens a secure **Stripe Checkout** page
+   with the price, **free U.S. shipping**, address and phone collection.
+3. After paying, they land on `/order/thanks/` and Stripe emails them a receipt.
+4. You see the order in the Stripe dashboard (**Payments**). The **Description** and **Metadata**
+   show the personalization note and a `photo_url` link to their photo.
+
+Until the Stripe key below is added, **Buy Now** offers to "Send as an Order Request" instead.
 
 ### Turn on online payments (Stripe)
-1. Create a free account at [stripe.com](https://stripe.com).
-2. In Stripe go to **Payment Links → New**, create a product with the price.
-   - For shipped items, turn on **Collect customers' addresses → Shipping**.
-3. Copy the link (looks like `https://buy.stripe.com/...`) into that item's `stripeLink` in `shop.ts`.
-4. The button automatically changes from **"Ask About This Piece"** to **"Buy Now"**.
+1. In the Stripe dashboard, **activate your account** (business details, identity, bank account for payouts).
+2. **Developers → API keys** → create a **restricted key** with *Checkout Sessions: Write*
+   (or use the standard **Secret key**). Never share it in chat or email.
+3. In Vercel: **Project → Settings → Environment Variables** → add `STRIPE_SECRET_KEY` = that key,
+   for **Production**. (Optional: add a `sk_test_…` key for **Preview** to test with fake cards on the demo.)
+4. Redeploy (or ask Claude to publish). **Buy Now** now opens Stripe Checkout.
+5. Recommended Stripe settings: **Settings → Customer emails → Successful payments** (receipts) and
+   **Settings → Team & security → Notifications → Successful payments** (an email for each order).
+
+**Sales tax:** set up Stripe Tax (add your NY registration), then add the Vercel environment variable
+`STRIPE_AUTOMATIC_TAX` = `true` and redeploy. Tax is then added at checkout from the shipping address.
 
 ### Turn on the contact form (email delivery)
 Until this is set up, the inquiry form turns the customer's answers into a ready-to-send **text message** to your phone.
@@ -73,7 +91,7 @@ To receive form submissions by email instead:
 Every push to GitHub redeploys the site automatically.
 
 ## Placeholder content to review before launch
-- **Shop prices, sizes and details** (`shop.ts`)
+- **Shop prices, sizes, lead time and details** (`shop.ts`)
 - FAQ answers: lead times (2–4 weeks), price guide, deposit policy (`custom-orders.astro`)
 - About page story and materials (`about.astro`)
 - Wedding images are design concepts. Replace them with real event photos when available.

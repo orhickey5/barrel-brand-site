@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import { site, instagramUrl } from '../../data/site';
+---
+<BaseLayout title="Thank You for Your Order" description="Your Shoreline Barrel Co. order is confirmed.">
+  <meta name="robots" content="noindex" slot="head" />
+  <PageHero eyebrow="Order confirmed" title="Thank you! Your order is in." lede="A receipt is on its way to your email. We’ll reach out shortly to confirm your personalization before we start building." />
+  <section class="section">
+    <div class="container narrow">
+      <div class="steps">
+        <div class="step"><h3>We confirm</h3><p>We review your notes and photo, and text or email you if we have questions.</p></div>
+        <div class="step"><h3>We build</h3><p>Your piece is cut, sanded, engraved and sealed by hand, usually within 1–2 weeks.</p></div>
+        <div class="step"><h3>It ships free</h3><p>We send it to your door at no charge, carefully packed.</p></div>
+        <div class="step"><h3>Enjoy</h3><p>Tag <a href={instagramUrl} target="_blank" rel="noopener">@{site.instagram}</a>. We love seeing our pieces in their new homes!</p></div>
+      </div>
+      <div class="btn-row" style="margin-top:3rem">
+        <a class="btn btn--primary" href="/shop/">Keep Shopping</a>
+        <a class="btn btn--ghost" href={`sms:${site.phoneHref}`}>Text Us a Question</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

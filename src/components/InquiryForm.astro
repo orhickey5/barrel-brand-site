@@ -58,7 +58,8 @@ const types = [...collections.map((c) => c.name), 'Wedding / Event Piece', 'In-S
     if (piece) {
       (form.elements.namedItem('piece') as HTMLInputElement).value = piece;
       const details = form.elements.namedItem('details') as HTMLTextAreaElement;
-      details.value = `I'm interested in: ${piece}.\n\n`;
+      const extra = params.get('note');
+      details.value = `I'm interested in: ${piece}.\n\n${extra ? `Personalization: ${extra}\n\n` : ''}`;
     }
 
     const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
