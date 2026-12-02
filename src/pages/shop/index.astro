@@ -7,7 +7,7 @@ import Icon from '../../components/Icon.astro';
 import { img } from '../../lib/images';
 import { shopItems, FREE_SHIPPING_NOTE, LEAD_TIME } from '../../data/shop';
 ---
-<BaseLayout title="Shop" description="Shop handcrafted wine-barrel stave coat racks, hat racks, key racks, medal displays and wall sconces. Personalize yours, with free U.S. shipping." ogImage="shop/coat-2">
+<BaseLayout title="Shop" description="Shop handcrafted wine-barrel mirrors, personalized barrel tops, stave signs, coat and hat racks, medal displays, sconces and bottle openers. Personalize yours, with free U.S. shipping." ogImage="shop/coat-2">
   <PageHero
     eyebrow="Shop"
     title="Handcrafted Barrel Pieces"
@@ -27,7 +27,7 @@ import { shopItems, FREE_SHIPPING_NOTE, LEAD_TIME } from '../../data/shop';
         {shopItems.map((item) => (
           <a class="product product--link reveal" href={`/shop/${item.id}/`}>
             <div class="product-media">
-              <Image src={img(item.images[0])} alt={item.title} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" />
+              <Image src={img(item.images[0])} alt={item.title} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" style={item.focus ? `object-position:${item.focus}` : undefined} />
               {item.soldOut ? <span class="badge badge--sold">Sold Out</span> : <span class="badge">Free Shipping</span>}
             </div>
             <div class="product-body">

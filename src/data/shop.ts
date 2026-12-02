@@ -14,6 +14,7 @@ export interface ShopItem {
   price: number;
   images: string[];
   thumb: string;
+  focus?: string; // optional crop focus for the shop card photo, e.g. 'center 55%'
   summary: string;
   details: string[];
   personalizeHint: string;
@@ -73,6 +74,57 @@ export const shopItems: ShopItem[] = [
     summary: 'A single wine-barrel stave turned into warm accent lighting, with an adjustable white LED spotlight.',
     details: ['Charred oak barrel stave, 18″ tall', 'Adjustable warm-white LED light', 'Mounting hardware included', 'A cozy glow for hallways, bars & bedrooms'],
     personalizeHint: 'e.g. black instead of white light, an engraved name or date…',
+  },
+  {
+    id: 'barrel-head-mirror',
+    title: 'Barrel Head Mirror',
+    price: 185,
+    images: ['shop/mirror-1'],
+    focus: 'center 55%',
+    thumb: '/shop-thumbs/barrel-head-mirror.jpg',
+    summary: 'A beveled round mirror set inside the end of a real wine barrel, framed by its oak staves and original riveted steel hoop.',
+    details: ['36″ × 6″', 'Beveled glass mirror', 'Original oak staves & riveted steel hoop', 'Ready to hang, or lean on a console'],
+    personalizeHint: 'e.g. stain color, black or natural steel hoop, an engraved name on the rim…',
+  },
+  {
+    id: 'engraved-barrel-top',
+    title: 'Personalized Barrel Top',
+    price: 165,
+    images: ['shop/barrel-top-1'],
+    thumb: '/shop-thumbs/engraved-barrel-top.jpg',
+    summary: 'The head of a wine barrel, engraved with your family name and an important date. A wedding, anniversary or housewarming keepsake.',
+    details: ['36″ × 6″', 'Laser-engraved oak barrel head', 'Stained & sealed, with black steel hoops', 'Display on a table, bar or wall'],
+    personalizeHint: 'e.g. “The Prices · 11/21/26”, a wedding date, a monogram, your font style…',
+  },
+  {
+    id: 'custom-barrel-stave-sign',
+    title: 'Custom Barrel Stave Sign',
+    price: 75,
+    images: ['shop/stave-sign-1', 'signs/tiki-brausch-stave-sign'],
+    thumb: '/shop-thumbs/custom-barrel-stave-sign.jpg',
+    summary: 'A hand-painted barrel stave sign with your town and its coordinates, your bar’s name or your family name, finished in the color of your choice.',
+    details: ['36″ long', 'Painted & sealed oak stave', 'Accent bands with steel rivets', 'Ready to hang'],
+    personalizeHint: 'e.g. “MATTITUCK · 40.9912° N, 72.5343° W”, your colors (navy, light blue, natural)…',
+  },
+  {
+    id: 'wall-mount-bottle-opener',
+    title: 'Wall-Mount Bottle Opener',
+    price: 45,
+    images: ['shop/wall-opener-1', 'gifts/wall-mount-bottle-opener-post'],
+    thumb: '/shop-thumbs/wall-mount-bottle-opener.jpg',
+    summary: 'An engraved barrel stave with a cast-iron opener. Mount it by the grill, the bar or the garage fridge.',
+    details: ['18″ long', 'Cast-iron “Open Here” opener', 'Laser-engraved design', 'Mounting screws included'],
+    personalizeHint: 'e.g. a name, a logo, “America 250”, a favorite saying…',
+  },
+  {
+    id: 'barrel-stave-bottle-opener',
+    title: 'Engraved Bottle Opener',
+    price: 25,
+    images: ['shop/openers-1', 'gifts/engraved-bottle-openers'],
+    thumb: '/shop-thumbs/barrel-stave-bottle-opener.jpg',
+    summary: 'A handheld opener cut from a barrel stave and engraved with a flag and landscape design, or with a name. A great groomsmen gift.',
+    details: ['7″ long', 'Polished stainless opener', 'Laser-engraved oak', 'Order a set for groomsmen or teams'],
+    personalizeHint: 'e.g. names for a set of groomsmen, mountain / lighthouse / tractor flag design…',
   },
 ];
 
