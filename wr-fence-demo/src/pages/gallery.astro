@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Gallery from '../components/Gallery.astro';
+import QuoteBand from '../components/QuoteBand.astro';
+import { photos } from '../data/photos';
+import { services } from '../data/services';
+// Show categories in the same order as the services list
+const order = services.map((s) => s.photo);
+const items = [...photos].sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.file.localeCompare(b.file));
+---
+<Base title="Project Gallery" description="Photos of real fences, railings and pergolas installed by WR Fence across Long Island: vinyl, wood, aluminum, chain link, glass pool and deer fencing.">
+  <section class="g-page">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Our work</p>
+        <h1>Project gallery</h1>
+        <p class="lead">Real jobs from Long Island yards. Filter by fence type and tap any photo to see it larger. Like something? Mention it in your quote request.</p>
+      </div>
+      <Gallery items={items} filters />
+    </div>
+  </section>
+  <QuoteBand heading="See something you like?" />
+</Base>
+<style>.g-page { padding-top: 56px; }</style>

@@ -1,0 +1,373 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import Pickets from '../components/Pickets.astro';
+import Gallery from '../components/Gallery.astro';
+import QuoteBand from '../components/QuoteBand.astro';
+import { site } from '../data/site';
+import { services } from '../data/services';
+import { photos, photo } from '../data/photos';
+import { faqs } from '../data/faq';
+
+const cover = (s: (typeof services)[number]) => photo(`${s.photo}-${String(s.cover).padStart(2, '0')}.jpg`);
+// A mixed set of recent work for the homepage
+const featured = ['vinyl-02', 'aluminum-02', 'vinyl-04', 'glass-03', 'railings-09', 'pergolas-01', 'vinyl-17', 'wood-02', 'chain-link-03', 'aluminum-06', 'deer-04', 'railings-03']
+  .map((f) => photo(`${f}.jpg`));
+
+const goals = [
+  { id: 'privacy', label: 'Privacy', icon: 'home', picks: ['vinyl', 'wood'], why: 'Solid vinyl or board-on-board wood blocks the view from neighbors and the street.' },
+  { id: 'pets', label: 'Pets & kids', icon: 'shield', picks: ['chain-link', 'vinyl', 'aluminum'], why: 'Tough, secure fences with gates that latch keep everyone in the yard.' },
+  { id: 'pool', label: 'Pool', icon: 'check', picks: ['aluminum', 'glass-pool', 'vinyl'], why: 'Pool enclosures from see-through glass to classic aluminum.' },
+  { id: 'deer', label: 'Keep deer out', icon: 'tool', picks: ['deer'], why: 'Tall, nearly invisible wildlife fencing protects gardens, orchards and vineyards.' },
+  { id: 'curb', label: 'Curb appeal', icon: 'star', picks: ['aluminum', 'wood', 'railings'], why: 'Ornamental aluminum, a clean wood fence or new railings make a front yard pop.' },
+  { id: 'budget', label: 'Best value', icon: 'ruler', picks: ['chain-link', 'wood'], why: 'Chain link is the most affordable per foot; pressure-treated wood is the value pick for privacy.' },
+  { id: 'upkeep', label: 'No maintenance', icon: 'clock', picks: ['vinyl', 'aluminum'], why: 'Vinyl and aluminum never need painting or staining. Just hose them off.' },
+];
+const bySlug = Object.fromEntries(services.map((s) => [s.slug, s]));
+---
+<Base>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Centereach-based · Serving all of Long Island</p>
+        <h1>A fence built for <span class="rotator" aria-live="off"><span class="word" data-words="privacy|your pets|the pool|curb appeal|peace of mind">privacy</span></span></h1>
+        <p class="lead">Vinyl, wood, aluminum, chain link and glass pool fences, installed right the first time by a crew with {site.yearsInBusiness}+ years on Long Island. Free on-site estimates, 7 days a week.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="/quote/">Get my free quote <Icon name="arrow" /></a>
+          <a class="btn btn-ghost" href={site.phoneHref}><Icon name="phone" /> Call {site.phone}</a>
+        </div>
+        <ul class="hero-trust">
+          <li><Icon name="shield" size={18} /> Licensed, insured & bonded</li>
+          <li><Icon name="clock" size={18} /> Reply {site.responseTime}</li>
+          <li><Icon name="calendar" size={18} /> Same-day service available</li>
+        </ul>
+      </div>
+      <div class="hero-media">
+        <div class="hm-main"><Image src={photo('glass-02.jpg').src} alt="Frameless glass pool fence and white vinyl privacy fence installed by WR Fence" widths={[700, 1100, 1600]} sizes="(max-width: 900px) 100vw, 640px" loading="eager" fetchpriority="high" /></div>
+        <div class="hm-small hm-a"><Image src={photo('aluminum-02.jpg').src} alt="Black aluminum fence between stone pillars" width={360} /></div>
+        <div class="hm-small hm-b"><Image src={photo('vinyl-17.jpg').src} alt="White vinyl privacy fence" width={360} /></div>
+        <div class="hm-card">
+          <strong>Free on-site estimate</strong>
+          <span>We measure, walk the property and talk styles. No pressure, no cost.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK START -->
+  <section class="quick cream" id="fences">
+    <Pickets color="var(--cream)" />
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow">Start here</p>
+        <h2>What are you looking to fence?</h2>
+        <p class="lead" style="margin-inline:auto">Tap one to start your quote. We’ll ask a few quick questions and pick it up from there.</p>
+      </div>
+      <ul class="type-grid">
+        {services.map((s) => (
+          <li class="reveal">
+            <a class="type-card" href={`/quote/?type=${s.slug}`}>
+              <Image src={cover(s).src} alt="" widths={[360]} sizes="300px" loading="lazy" />
+              <span class="tc-body"><strong>{s.name}</strong><span>{s.short}</span></span>
+              <span class="tc-go">Quote this <Icon name="arrow" size={16} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="quick-alt">Not sure yet, or need a repair? <a href="/quote/?type=not-sure">Start a quote anyway</a> or <a href="#finder">use the fence finder</a>.</p>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats dark">
+    <div class="wrap stats-grid">
+      <div class="stat reveal"><strong>{site.yearsInBusiness}+</strong><span>years building fences on Long Island</span></div>
+      <div class="stat reveal"><strong>7</strong><span>days a week, 7 am to 6 pm</span></div>
+      <div class="stat reveal"><strong>24 hr</strong><span>reply to every quote request</span></div>
+      <div class="stat reveal"><strong>100%</strong><span>satisfaction guaranteed</span></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>From first call to finished fence</h2>
+        <p class="lead">No guesswork and no surprises. Here’s what working with us looks like.</p>
+      </div>
+      <ol class="steps">
+        <li class="reveal"><span class="num">1</span><h3>Tell us about it</h3><p>Fill out the 2-minute quote form, call, or text us a photo of your yard.</p></li>
+        <li class="reveal"><span class="num">2</span><h3>Free on-site estimate</h3><p>We come out, measure, mark gates and talk through styles, heights and your property line.</p></li>
+        <li class="reveal"><span class="num">3</span><h3>Clear written quote</h3><p>You get one price with materials, gates and removal of the old fence spelled out.</p></li>
+        <li class="reveal"><span class="num">4</span><h3>Built to last</h3><p>Our crew installs with posts set in concrete. Our service department stays on call after.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- FENCE FINDER -->
+  <section class="finder cream" id="finder">
+    <Pickets color="var(--cream)" />
+    <div class="wrap finder-grid">
+      <div>
+        <p class="eyebrow">Fence finder</p>
+        <h2>Which fence is right for you?</h2>
+        <p class="lead">Pick what matters most and we’ll point you to the fences that fit. You can always mix: privacy in the back, aluminum in the front.</p>
+        <div class="goal-chips" role="group" aria-label="What matters most">
+          {goals.map((g, i) => <button class:list={['goal', { on: i === 0 }]} data-goal={g.id} aria-pressed={i === 0 ? 'true' : 'false'}><Icon name={g.icon} size={18} /> {g.label}</button>)}
+        </div>
+      </div>
+      <div class="finder-results" aria-live="polite">
+        {goals.map((g, i) => (
+          <div class="result" data-result={g.id} hidden={i !== 0}>
+            <p class="why-text">{g.why}</p>
+            <ul>
+              {g.picks.map((slug, n) => {
+                const s = bySlug[slug];
+                return (
+                  <li>
+                    <Image src={cover(s).src} alt="" width={120} height={120} />
+                    <div>
+                      <strong>{s.name} {n === 0 && <em>Top pick</em>}</strong>
+                      <span>{s.short}</span>
+                      <span class="links"><a href={`/gallery/#${s.photo}`}>See photos</a> · <a href={`/quote/?type=${s.slug}&goal=${g.id}`}>Get a quote</a></span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- RECENT WORK -->
+  <section class="work">
+    <div class="wrap">
+      <div class="section-head work-head">
+        <div>
+          <p class="eyebrow">Recent work</p>
+          <h2>Real fences, real Long Island yards</h2>
+        </div>
+        <a class="btn btn-dark" href="/gallery/">See all {photos.length} projects <Icon name="arrow" /></a>
+      </div>
+      <Gallery items={featured} />
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="why dark" id="why">
+    <div class="wrap why-grid">
+      <div class="why-media reveal">
+        <Image src={photo('wood-03.jpg').src} alt="New wood privacy fence along a sidewalk" width={360} />
+        <Image src={photo('aluminum-06.jpg').src} alt="Black aluminum fence with stone pillars and gate" width={640} />
+      </div>
+      <div>
+        <p class="eyebrow">Why WR Fence</p>
+        <h2>We build it like it’s our own yard</h2>
+        <p class="lead">We’ve spent two decades testing materials, footings, fasteners and installation methods. The result is fences that stay straight, gates that keep latching, and a crew that answers the phone after the job is done.</p>
+        <ul class="check-list">
+          <li>Every post set in properly soaked concrete footings</li>
+          <li>Quality vinyl, cedar, pressure-treated lumber and aluminum</li>
+          <li>A dedicated service department for repairs and warranty work, all year</li>
+          <li>Residential, commercial and industrial, big jobs and small ones</li>
+          <li>Licensed, insured and bonded</li>
+        </ul>
+        <a class="btn btn-primary" href="/gallery/">See our work <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOWNS -->
+  <div class="towns" aria-label="Towns we serve">
+    <div class="towns-track">
+      {[0, 1].map((k) => <div class="towns-set" aria-hidden={k === 1 ? 'true' : undefined}>{site.towns.map((t) => <span>{t}</span>)}</div>)}
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <div>
+        <p class="eyebrow">Good questions</p>
+        <h2>Before you call</h2>
+        <p class="lead">The things Long Island homeowners ask us most. Don’t see yours? Call or text {site.phone}.</p>
+        <a class="btn btn-dark" href={site.phoneHref}><Icon name="phone" /> {site.phone}</a>
+      </div>
+      <div class="faq-list">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact cream" id="contact">
+    <Pickets color="var(--cream)" />
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Contact</p>
+        <h2>Let’s talk about your fence</h2>
+        <p class="lead">The fastest way to a price is the <a href="/quote/">2-minute quote form</a>. Prefer to talk? Call or text. We’re open every day.</p>
+      </div>
+      <div class="c-grid">
+        <a class="c-card primary" href="/quote/"><Icon name="ruler" size={28} /><h3>Free quote</h3><p>Tell us about the project. We reply {site.responseTime}.</p><span>Start now →</span></a>
+        <a class="c-card" href={site.phoneHref}><Icon name="phone" size={28} /><h3>Call</h3><p>{site.phone}</p><span>Tap to call →</span></a>
+        <a class="c-card" href={site.smsHref}><Icon name="chat" size={28} /><h3>Text a photo</h3><p>Send a picture of your yard to {site.phone}</p><span>Open messages →</span></a>
+        <a class="c-card" href={`mailto:${site.email}`}><Icon name="mail" size={28} /><h3>Email</h3><p>{site.email}</p><span>Write to us →</span></a>
+      </div>
+      <div class="visit">
+        <div>
+          <h3>Visit the shop</h3>
+          <p class="addr"><Icon name="pin" /> <span>{site.address.street}<br />{site.address.city}, {site.address.state} {site.address.zip}</span></p>
+          <p class="addr"><Icon name="clock" /> <span>Monday – Sunday<br />7:00 am – 6:00 pm</span></p>
+          <p>Serving {site.serviceArea}.</p>
+          <a class="btn btn-dark" href={site.mapUrl} rel="noopener" target="_blank"><Icon name="pin" /> Get directions</a>
+        </div>
+        <div class="map">
+          <iframe title="Map to WR Fence in Centereach" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=2484+Middle+Country+Rd,+Centereach,+NY+11720&output=embed"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <QuoteBand />
+</Base>
+
+<script>
+  // Rotating hero word (pauses for reduced motion)
+  const w = document.querySelector<HTMLElement>('.rotator .word');
+  if (w && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words = w.dataset.words!.split('|'); let i = 0;
+    setInterval(() => {
+      w.classList.add('out');
+      setTimeout(() => { i = (i + 1) % words.length; w.textContent = words[i]; w.classList.remove('out'); }, 320);
+    }, 2600);
+  }
+  // Fence finder
+  const goals = document.querySelectorAll<HTMLButtonElement>('.goal');
+  goals.forEach((b) => b.addEventListener('click', () => {
+    goals.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    document.querySelectorAll<HTMLElement>('[data-result]').forEach((r) => (r.hidden = r.dataset.result !== b.dataset.goal));
+  }));
+</script>
+
+<style>
+  .hero { padding: 56px 0 96px; background: radial-gradient(1200px 500px at 85% 0%, #fff1e8 0%, transparent 60%), var(--paper); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+  .hero h1 { margin-bottom: .3em; }
+  .rotator { display: block; color: var(--orange); min-height: 1.02em; }
+  .word { display: inline-block; transition: opacity .3s ease, transform .3s ease; }
+  .word.out { opacity: 0; transform: translateY(12px); }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 26px; }
+  .hero-trust { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-weight: 600; font-size: .95rem; color: var(--steel); }
+  .hero-trust li { display: inline-flex; gap: 8px; align-items: center; }
+  .hero-trust svg { color: var(--orange-dk); }
+  .hero-media { position: relative; padding: 0 0 40px 40px; }
+  .hm-main { border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); aspect-ratio: 4 / 3.4; }
+  .hm-main :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 30% center; }
+  .hm-small { position: absolute; width: 30%; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; border: 5px solid var(--paper); box-shadow: var(--shadow); }
+  .hm-small :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .hm-a { left: 0; bottom: 0; }
+  .hm-b { right: -18px; top: -24px; width: 24%; }
+  .hm-card { position: absolute; right: 18px; bottom: 6px; background: var(--ink); color: #fff; padding: 16px 20px; border-radius: 14px; max-width: 270px; box-shadow: var(--shadow); border-left: 5px solid var(--orange); }
+  .hm-card strong { display: block; font-family: var(--display); font-size: 1.35rem; text-transform: uppercase; letter-spacing: .03em; }
+  .hm-card span { font-size: .9rem; color: #cfcac2; }
+  @media (max-width: 900px) {
+    .hero { padding: 36px 0 80px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+    .hero-media { padding: 0 0 70px 0; }
+    .hm-a { display: none; }
+    .hm-b { right: 10px; top: auto; bottom: 40px; width: 26%; }
+    .hm-card { left: 12px; right: auto; bottom: 0; max-width: 64%; padding: 12px 16px; }
+    .hm-card span { display: none; }
+  }
+
+  .type-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .type-card { display: flex; flex-direction: column; height: 100%; background: #fff; border-radius: var(--radius); overflow: hidden; text-decoration: none; border: 1px solid var(--line); transition: transform .2s ease, box-shadow .2s ease, border-color .2s; }
+  .type-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--orange); }
+  .type-card :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .tc-body { padding: 16px 18px 6px; display: grid; gap: 4px; flex: 1; }
+  .tc-body strong { font-family: var(--display); font-size: 1.5rem; text-transform: uppercase; line-height: 1; }
+  .tc-body span { font-size: .93rem; color: var(--muted); line-height: 1.45; }
+  .tc-go { padding: 10px 18px 16px; font-weight: 700; color: var(--orange-dk); display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; }
+  .quick-alt { text-align: center; margin: 30px 0 0; color: var(--steel); }
+  .quick-alt a { color: var(--orange-dk); font-weight: 600; }
+  @media (max-width: 1000px) { .type-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) {
+    .type-grid { gap: 10px; }
+    .tc-body { padding: 12px 12px 4px; } .tc-body strong { font-size: 1.25rem; } .tc-body span { display: none; }
+    .tc-go { padding: 6px 12px 12px; font-size: .88rem; }
+  }
+
+  .stats { padding: 56px 0; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .stat strong { display: block; font-family: var(--display); font-size: clamp(2.8rem, 5vw, 4rem); line-height: 1; color: var(--orange); }
+  .stat span { color: #cfcac2; font-size: 1rem; }
+  @media (max-width: 760px) { .stats-grid { grid-template-columns: 1fr 1fr; gap: 28px 20px; } }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; counter-reset: s; }
+  .steps li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px; position: relative; }
+  .steps li:not(:last-child)::after { content: ''; position: absolute; top: 52px; right: -22px; width: 22px; height: 3px; background: var(--orange); }
+  .num { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--orange); color: #fff; font-family: var(--display); font-weight: 700; font-size: 1.6rem; margin-bottom: 16px; }
+  .steps p { margin: 0; color: var(--steel); font-size: 1rem; }
+  @media (max-width: 1000px) { .steps { grid-template-columns: 1fr 1fr; } .steps li::after { display: none; } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+
+  .finder-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: start; }
+  .goal-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .goal { display: inline-flex; align-items: center; gap: 8px; font: 600 1rem var(--body); padding: 12px 18px; border-radius: 999px; border: 2px solid var(--line); background: #fff; cursor: pointer; color: var(--ink); transition: all .15s; }
+  .goal:hover { border-color: var(--orange); }
+  .goal.on { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .finder-results { background: #fff; border-radius: 20px; padding: 28px; box-shadow: var(--shadow); min-height: 420px; }
+  .why-text { font-size: 1.1rem; font-weight: 500; border-left: 4px solid var(--orange); padding-left: 14px; }
+  .result ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  .result li { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--line); }
+  .result li :global(img) { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; }
+  .result strong { font-family: var(--display); font-size: 1.4rem; text-transform: uppercase; display: flex; gap: 10px; align-items: center; }
+  .result em { font: 700 .72rem var(--body); font-style: normal; letter-spacing: .08em; background: var(--orange-soft); color: var(--orange-dk); padding: 4px 8px; border-radius: 6px; }
+  .result span { display: block; font-size: .95rem; color: var(--muted); line-height: 1.45; }
+  .result .links { margin-top: 6px; color: var(--line); }
+  .result .links a { color: var(--orange-dk); font-weight: 600; }
+  @media (max-width: 900px) { .finder-grid { grid-template-columns: 1fr; gap: 28px; } .finder-results { padding: 18px; min-height: 0; } .result li { grid-template-columns: 72px 1fr; } .result li :global(img) { width: 72px; height: 72px; } }
+
+  .work-head { max-width: none; display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+
+  .why-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
+  .why-media { display: grid; grid-template-columns: .75fr 1fr; gap: 16px; align-items: end; }
+  .why-media :global(img) { width: 100%; border-radius: 16px; object-fit: cover; }
+  .why-media :global(img:first-child) { aspect-ratio: 3 / 4.4; }
+  .why-media :global(img:last-child) { aspect-ratio: 4 / 3.6; margin-bottom: 40px; }
+  .why .check-list { color: #e7e3dd; }
+  @media (max-width: 900px) { .why-grid { grid-template-columns: 1fr; gap: 36px; } }
+
+  .towns { background: var(--orange); color: #fff; overflow: hidden; padding: 18px 0; }
+  .towns-track { display: flex; width: max-content; animation: marquee 50s linear infinite; }
+  .towns-set { display: flex; }
+  .towns span { font-family: var(--display); font-weight: 700; font-size: 1.6rem; text-transform: uppercase; letter-spacing: .05em; padding: 0 22px; white-space: nowrap; display: inline-flex; align-items: center; gap: 44px; }
+  .towns span::after { content: ''; width: 8px; height: 8px; background: var(--ink); transform: rotate(45deg); margin-right: -22px; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .towns-track { animation: none; flex-wrap: wrap; width: auto; } .towns-set + .towns-set { display: none; } .towns-set { flex-wrap: wrap; justify-content: center; } }
+
+  section[id] { scroll-margin-top: 80px; }
+  .contact .lead a { color: var(--orange-dk); font-weight: 600; }
+  .c-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 40px; }
+  .c-card { display: grid; gap: 4px; align-content: start; padding: 24px; border-radius: 16px; background: #fff; border: 1px solid var(--line); text-decoration: none; transition: transform .15s, border-color .15s; word-break: break-word; }
+  .c-card:hover { transform: translateY(-3px); border-color: var(--orange); }
+  .c-card svg { color: var(--orange-dk); margin-bottom: 8px; }
+  .c-card h3 { margin: 0; }
+  .c-card p { margin: 0 0 8px; color: var(--steel); font-size: 1rem; }
+  .c-card span { font-weight: 700; color: var(--orange-dk); }
+  .c-card.primary { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .c-card.primary svg, .c-card.primary p, .c-card.primary span { color: #fff; }
+  .visit { display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 32px; }
+  .addr { display: flex; gap: 12px; font-weight: 600; }
+  .addr svg { color: var(--orange-dk); flex: none; margin-top: 4px; }
+  .map iframe { width: 100%; height: 100%; min-height: 320px; border: 0; border-radius: 14px; background: var(--cream); }
+  @media (max-width: 960px) { .c-grid { grid-template-columns: 1fr 1fr; } .visit { grid-template-columns: 1fr; padding: 22px; } }
+  @media (max-width: 520px) { .c-grid { grid-template-columns: 1fr; } }
+  .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; }
+  @media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; gap: 24px; } }
+</style>

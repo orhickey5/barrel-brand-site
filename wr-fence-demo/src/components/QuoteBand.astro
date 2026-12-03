@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+const { type = '', heading = 'Ready to price out your fence?', text = `Answer a few quick questions, about 2 minutes, and we’ll get back to you ${site.responseTime} to set up a free on-site estimate.` } = Astro.props as { type?: string; heading?: string; text?: string };
+---
+<section class="band">
+  <div class="wrap band-in">
+    <div>
+      <h2>{heading}</h2>
+      <p>{text}</p>
+    </div>
+    <div class="band-actions">
+      <a class="btn btn-primary" href={`/quote/${type ? `?type=${type}` : ''}`}>Start my free quote <Icon name="arrow" /></a>
+      <a class="btn btn-ghost" href={site.phoneHref}><Icon name="phone" /> {site.phone}</a>
+    </div>
+  </div>
+</section>
+<style>
+  .band { background: var(--orange); color: #fff; padding: 64px 0; position: relative; overflow: hidden; }
+  .band::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 34px, rgba(0,0,0,.05) 34px 48px); pointer-events: none; }
+  .band-in { position: relative; z-index: 1; display: flex; gap: 40px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .band h2 { margin-bottom: .2em; }
+  .band p { margin: 0; font-size: 1.15rem; max-width: 56ch; }
+  .band-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .band .btn-primary { background: var(--ink); box-shadow: none; }
+  .band .btn-primary:hover { background: #000; }
+</style>

@@ -1,0 +1,366 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { services } from '../data/services';
+import { photo } from '../data/photos';
+
+const types = [
+  ...services.map((s) => ({ id: s.slug, label: s.name, img: photo(`${s.photo}-${String(s.cover).padStart(2, '0')}.jpg`).src })),
+];
+const purposes = [['privacy', 'Privacy'], ['pets', 'Pets'], ['kids', 'Kids / safety'], ['pool', 'Pool enclosure'], ['deer', 'Keep deer out'], ['curb', 'Curb appeal'], ['security', 'Security'], ['noise', 'Block noise']];
+const radio = (name: string, opts: string[]) => opts.map((o) => ({ name, value: o }));
+const groups = {
+  job: radio('job', ['New fence', 'Replace old fence', 'Repair', 'Gate only']),
+  length: radio('length', ['Under 50 ft', '50–150 ft', '150–300 ft', '300+ ft', 'Not sure']),
+  height: radio('height', ['3–4 ft', '5 ft', '6 ft', '8 ft', 'Not sure']),
+  gates: radio('gates', ['None', '1', '2', '3+', 'Driveway gate']),
+  timeline: radio('timeline', ['As soon as possible', 'Within 1–3 months', 'Just planning / pricing']),
+};
+---
+<Base title="Get a Free Fence Quote" description="Request a free fence estimate from WR Fence in about 2 minutes. Vinyl, wood, aluminum, chain link, glass pool fences, railings and pergolas across Long Island." hideQuoteBar>
+  <section class="quote-page">
+    <div class="wrap q-grid">
+      <div class="q-main">
+        <p class="eyebrow">Free estimate · about 2 minutes</p>
+        <h1>Get your free fence quote</h1>
+        <p class="lead">Answer a few quick questions. We’ll get back to you {site.responseTime} to set up a free on-site estimate. Rough answers are fine. We measure everything in person.</p>
+
+        <ol class="progress" aria-label="Quote progress">
+          <li class="on" data-step-dot="1"><span>1</span> Fence type</li>
+          <li data-step-dot="2"><span>2</span> Project</li>
+          <li data-step-dot="3"><span>3</span> Your info</li>
+        </ol>
+
+        <form id="quote" novalidate>
+          <!-- STEP 1 -->
+          <fieldset class="step" data-step="1">
+            <legend><h2>What would you like built?</h2></legend>
+            <div class="type-pick">
+              {types.map((t) => (
+                <label class="pick">
+                  <input type="radio" name="type" value={t.id} data-label={t.label} required />
+                  <Image src={t.img} alt="" width={240} height={180} />
+                  <span>{t.label}</span>
+                  <i class="tick"><Icon name="check" size={16} /></i>
+                </label>
+              ))}
+              <label class="pick pick-text">
+                <input type="radio" name="type" value="not-sure" data-label="Not sure yet" />
+                <span class="big">?</span><span>Not sure yet: help me choose</span>
+                <i class="tick"><Icon name="check" size={16} /></i>
+              </label>
+            </div>
+            <p class="err" data-err="1" hidden>Pick one to continue. Choose “Not sure yet” if you’d like advice.</p>
+            <div class="nav-row"><span></span><button type="button" class="btn btn-primary" data-next>Next: project details <Icon name="arrow" /></button></div>
+          </fieldset>
+
+          <!-- STEP 2 -->
+          <fieldset class="step" data-step="2" hidden>
+            <legend><h2>Tell us about the project</h2></legend>
+            <div class="q-field">
+              <p class="q-label">What kind of job is it?</p>
+              <div class="seg">{groups.job.map((o, i) => <label><input type="radio" name={o.name} value={o.value} checked={i === 0} /><span>{o.value}</span></label>)}</div>
+            </div>
+            <div class="q-field">
+              <p class="q-label">What’s it for? <small>Pick any</small></p>
+              <div class="seg multi">{purposes.map(([v, l]) => <label><input type="checkbox" name="purpose" value={l} data-key={v} /><span>{l}</span></label>)}</div>
+            </div>
+            <div class="q-field">
+              <p class="q-label">About how long? <small>Pace it off or guess. We measure on site.</small></p>
+              <div class="seg">{groups.length.map((o) => <label><input type="radio" name={o.name} value={o.value} /><span>{o.value}</span></label>)}</div>
+            </div>
+            <div class="q-field two">
+              <div>
+                <p class="q-label">Height</p>
+                <div class="seg">{groups.height.map((o) => <label><input type="radio" name={o.name} value={o.value} /><span>{o.value}</span></label>)}</div>
+              </div>
+              <div>
+                <p class="q-label">Gates</p>
+                <div class="seg">{groups.gates.map((o) => <label><input type="radio" name={o.name} value={o.value} /><span>{o.value}</span></label>)}</div>
+              </div>
+            </div>
+            <div class="q-field">
+              <p class="q-label">When are you hoping to start?</p>
+              <div class="seg">{groups.timeline.map((o) => <label><input type="radio" name={o.name} value={o.value} /><span>{o.value}</span></label>)}</div>
+            </div>
+            <div class="q-field checks">
+              <label class="check"><input type="checkbox" name="removal" value="Yes" /> Remove & haul away an old fence</label>
+              <label class="check"><input type="checkbox" name="survey" value="Yes" /> I have a property survey</label>
+              <label class="check"><input type="checkbox" name="hoa" value="Yes" /> I’m in an HOA or village with fence rules</label>
+            </div>
+            <div class="nav-row"><button type="button" class="btn btn-ghost" data-back><Icon name="back" /> Back</button><button type="button" class="btn btn-primary" data-next>Next: your info <Icon name="arrow" /></button></div>
+          </fieldset>
+
+          <!-- STEP 3 -->
+          <fieldset class="step" data-step="3" hidden>
+            <legend><h2>Where’s the project, and how do we reach you?</h2></legend>
+            <div class="fields">
+              <label class="f"><span>Full name *</span><input name="name" autocomplete="name" required /></label>
+              <label class="f"><span>Phone *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9()+\-.\s]{10,}" /></label>
+              <label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" /></label>
+              <div class="f">
+                <span>Best way to reach you</span>
+                <div class="seg small">{['Call', 'Text', 'Email'].map((o, i) => <label><input type="radio" name="contactBy" value={o} checked={i === 0} /><span>{o}</span></label>)}</div>
+              </div>
+              <label class="f wide"><span>Project address</span><input name="address" autocomplete="street-address" placeholder="Street address" /></label>
+              <label class="f"><span>Town *</span><input name="town" autocomplete="address-level2" required placeholder="e.g. Centereach" /></label>
+              <label class="f"><span>ZIP</span><input name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" /></label>
+              <label class="f wide"><span>Anything else? <small>Styles you like, slopes, trees, dogs, deadlines…</small></span><textarea name="notes" rows="4"></textarea></label>
+            </div>
+            <p class="photo-tip"><Icon name="chat" size={18} /> Got photos of the yard? After you send this, text them to <a href={site.smsHref}>{site.phone}</a>. It helps us prep your estimate.</p>
+            <p class="err" data-err="3" hidden>Please add your name, a phone number we can reach, and your town.</p>
+            <div class="nav-row"><button type="button" class="btn btn-ghost" data-back><Icon name="back" /> Back</button><button type="submit" class="btn btn-primary">Send my quote request <Icon name="arrow" /></button></div>
+          </fieldset>
+
+          <!-- DONE -->
+          <div class="step done" data-step="4" hidden tabindex="-1">
+            <div class="done-icon"><Icon name="check" size={40} /></div>
+            <h2 data-done-title>Thanks! Almost done.</h2>
+            <div data-done-sent hidden>
+              <p class="lead">Your request is in. We’ll reach out {site.responseTime}. Need us sooner? Call <a href={site.phoneHref}>{site.phone}</a>.</p>
+            </div>
+            <div data-done-handoff>
+              <p class="lead">Tap below to send your request to WR Fence. It opens your messages or email with everything filled in. Just hit send.</p>
+              <div class="handoff">
+                <a class="btn btn-primary" data-sms href="#"><Icon name="chat" /> Send as a text</a>
+                <a class="btn btn-dark" data-mail href="#"><Icon name="mail" /> Send as an email</a>
+              </div>
+              <p class="demo-note">Demo note: once a form inbox is connected (see README), requests go straight to WR Fence’s email with no extra tap.</p>
+            </div>
+            <h3>Your request</h3>
+            <pre class="summary" data-summary></pre>
+            <a href="/" class="back-home">← Back to home</a>
+          </div>
+        </form>
+      </div>
+
+      <aside class="q-side">
+        <div class="side-card">
+          <h3>Your quote</h3>
+          <dl class="live" data-live>
+            <div><dt>Fence</dt><dd data-live-type>—</dd></div>
+            <div><dt>Job</dt><dd data-live-job>New fence</dd></div>
+            <div><dt>Length</dt><dd data-live-length>—</dd></div>
+            <div><dt>Height</dt><dd data-live-height>—</dd></div>
+            <div><dt>Gates</dt><dd data-live-gates>—</dd></div>
+          </dl>
+          <ul class="side-trust">
+            <li><Icon name="shield" size={18} /> Free, no-obligation estimate</li>
+            <li><Icon name="clock" size={18} /> Reply {site.responseTime}</li>
+            <li><Icon name="star" size={18} /> {site.yearsInBusiness}+ years on Long Island</li>
+            <li><Icon name="check" size={18} /> Licensed, insured & bonded</li>
+          </ul>
+        </div>
+        <div class="side-call">
+          <p>Rather talk it through?</p>
+          <a class="btn btn-dark" href={site.phoneHref}><Icon name="phone" /> {site.phone}</a>
+          <small>{site.hoursText}</small>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script define:vars={{ endpoint: site.formEndpoint, phone: '+16316127241', email: site.email }}>
+  const form = document.getElementById('quote');
+  const steps = [...form.querySelectorAll('[data-step]')];
+  const dots = [...document.querySelectorAll('[data-step-dot]')];
+  const KEY = 'wrfence-quote';
+  let current = 1;
+
+  const go = (n, focus = true) => {
+    current = n;
+    steps.forEach((s) => (s.hidden = Number(s.dataset.step) !== n));
+    dots.forEach((d) => { const k = Number(d.dataset.stepDot); d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); });
+    if (focus) {
+      const top = form.getBoundingClientRect().top + scrollY - 120;
+      if (scrollY > top) scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const h = steps[n - 1].querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+  };
+
+  const val = (name) => { const els = form.elements.namedItem(name); if (!els) return ''; if (els instanceof RadioNodeList) { const v = [...els].filter((e) => e.checked).map((e) => e.value); return els[0]?.type === 'checkbox' ? v.join(', ') : (v[0] || ''); } return els.type === 'checkbox' ? (els.checked ? els.value : '') : els.value.trim(); };
+  const typeLabel = () => form.querySelector('input[name=type]:checked')?.dataset.label || '';
+
+  const live = () => {
+    const set = (k, v) => { const el = document.querySelector(`[data-live-${k}]`); if (el) el.textContent = v || '—'; };
+    set('type', typeLabel()); set('job', val('job')); set('length', val('length')); set('height', val('height')); set('gates', val('gates'));
+  };
+
+  const save = () => { const d = {}; new FormData(form).forEach((v, k) => { d[k] = d[k] ? [].concat(d[k], v) : v; }); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
+  const restore = () => {
+    let d; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {} if (!d) return;
+    Object.entries(d).forEach(([k, v]) => {
+      [].concat(v).forEach((vv) => {
+        const el = form.querySelector(`[name="${k}"][value="${CSS.escape(String(vv))}"]`);
+        if (el && (el.type === 'radio' || el.type === 'checkbox')) el.checked = true;
+        else { const f = form.elements.namedItem(k); if (f && !(f instanceof RadioNodeList) && f.type !== 'checkbox') f.value = vv; }
+      });
+    });
+  };
+
+  const validate = (n) => {
+    const err = form.querySelector(`[data-err="${n}"]`);
+    let ok = true;
+    if (n === 1) ok = !!form.querySelector('input[name=type]:checked');
+    if (n === 3) {
+      ['name', 'phone', 'town'].forEach((k) => { const f = form.elements.namedItem(k); const good = f.checkValidity() && f.value.trim(); f.setAttribute('aria-invalid', good ? 'false' : 'true'); if (!good) ok = false; });
+      const e = form.elements.namedItem('email'); if (!e.checkValidity()) { e.setAttribute('aria-invalid', 'true'); ok = false; }
+    }
+    if (err) err.hidden = ok;
+    if (!ok) { const bad = form.querySelector(`[data-step="${n}"] [aria-invalid="true"]`); bad?.focus(); }
+    return ok;
+  };
+
+  const summary = () => {
+    const lines = [
+      `FENCE QUOTE REQUEST (wrfence.com)`,
+      `Fence: ${typeLabel()}`, `Job: ${val('job')}`,
+      val('purpose') && `For: ${val('purpose')}`,
+      val('length') && `Length: ${val('length')}`, val('height') && `Height: ${val('height')}`, val('gates') && `Gates: ${val('gates')}`,
+      val('timeline') && `Timeline: ${val('timeline')}`,
+      val('removal') && `Remove old fence: yes`, val('survey') && `Has survey: yes`, val('hoa') && `HOA/village rules: yes`,
+      ``, `Name: ${val('name')}`, `Phone: ${val('phone')}`, val('email') && `Email: ${val('email')}`, `Contact by: ${val('contactBy')}`,
+      `Location: ${[val('address'), val('town'), val('zip')].filter(Boolean).join(', ')}`,
+      val('notes') && `Notes: ${val('notes')}`,
+    ];
+    return lines.filter((l) => l !== '' && l !== false && l !== undefined).join('\n').replace('\nName:', '\n\nName:');
+  };
+
+  form.addEventListener('change', (e) => {
+    live(); save();
+    if (e.target.name === 'type' && current === 1) setTimeout(() => { if (validate(1)) go(2); }, 250);
+  });
+  form.addEventListener('input', save);
+  form.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => { if (validate(current)) go(current + 1); }));
+  form.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => go(current - 1)));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate(3)) return;
+    const text = summary();
+    form.querySelector('[data-summary]').textContent = text;
+    let sent = false;
+    if (endpoint) {
+      try {
+        const fd = new FormData(form); fd.append('_subject', `Fence quote: ${typeLabel()}, ${val('town')}`); fd.append('summary', text);
+        const r = await fetch(endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+        sent = r.ok;
+      } catch {}
+    }
+    form.querySelector('[data-done-sent]').hidden = !sent;
+    form.querySelector('[data-done-handoff]').hidden = sent;
+    form.querySelector('[data-done-title]').textContent = sent ? 'Thanks! We got it.' : 'Thanks! One last tap.';
+    form.querySelector('[data-sms]').href = `sms:${phone}?&body=${encodeURIComponent(text)}`;
+    form.querySelector('[data-mail]').href = `mailto:${email}?subject=${encodeURIComponent(`Fence quote request: ${typeLabel()}, ${val('town')}`)}&body=${encodeURIComponent(text)}`;
+    if (sent) { try { localStorage.removeItem(KEY); } catch {} }
+    go(4);
+  });
+
+  // Start: restore draft, then apply ?type= / ?goal= from links around the site
+  restore();
+  const params = new URLSearchParams(location.search);
+  const t = params.get('type');
+  if (t) { const r = form.querySelector(`input[name=type][value="${CSS.escape(t)}"]`); if (r) r.checked = true; }
+  const goalMap = { privacy: 'privacy', pets: 'pets', pool: 'pool', deer: 'deer', curb: 'curb', budget: '', upkeep: '' };
+  const g = goalMap[params.get('goal') || ''];
+  if (g) { const c = form.querySelector(`input[name=purpose][data-key="${g}"]`); if (c) c.checked = true; }
+  live();
+  if (t && form.querySelector('input[name=type]:checked')) go(2, false);
+</script>
+
+<style>
+  .quote-page { padding: 48px 0 96px; background: linear-gradient(var(--cream), var(--paper) 420px); }
+  .q-grid { display: grid; grid-template-columns: 1fr 340px; gap: 48px; align-items: start; }
+  .q-main h1 { font-size: clamp(2.4rem, 5vw, 4rem); }
+  .progress { list-style: none; padding: 0; margin: 28px 0 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; counter-reset: p; }
+  .progress li { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--muted); padding-top: 12px; border-top: 4px solid var(--line); font-size: .98rem; }
+  .progress li span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--line); color: var(--ink); font-size: .85rem; }
+  .progress li.on { color: var(--ink); border-color: var(--orange); }
+  .progress li.on span, .progress li.done span { background: var(--orange); color: #fff; }
+  .progress li.done { border-color: var(--orange); }
+  form { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 3.5vw, 36px); box-shadow: var(--shadow); }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 18px; }
+  legend h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0; outline: none; }
+  .type-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pick { position: relative; display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; cursor: pointer; transition: border-color .15s, transform .15s; background: #fff; }
+  .pick:hover { border-color: #ffb48f; }
+  .pick input { position: absolute; opacity: 0; pointer-events: none; }
+  .pick :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .pick span { font-weight: 700; padding: 10px 12px; font-size: .98rem; line-height: 1.25; }
+  .pick .tick { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: var(--orange); color: #fff; display: grid; place-items: center; opacity: 0; transform: scale(.6); transition: all .15s; }
+  .pick:has(input:checked) { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255,77,0,.18); }
+  .pick:has(input:checked) .tick { opacity: 1; transform: none; }
+  .pick:has(input:focus-visible) { outline: 3px solid var(--orange); outline-offset: 2px; }
+  .pick-text { justify-content: center; align-items: center; text-align: center; background: var(--cream); min-height: 140px; }
+  .pick-text .big { font-family: var(--display); font-size: 3rem; color: var(--orange-dk); padding: 0; }
+  .q-field { margin-bottom: 24px; }
+  .q-field.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .q-label { font-weight: 700; margin-bottom: 10px; }
+  .q-label small, .f small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg label { position: relative; cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span { display: inline-block; padding: 10px 16px; border: 2px solid var(--line); border-radius: 999px; font-weight: 600; font-size: .95rem; transition: all .12s; background: #fff; }
+  .seg label:hover span { border-color: #ffb48f; }
+  .seg input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .seg.multi input:checked + span { background: var(--orange); border-color: var(--orange); }
+  .seg input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+  .seg.small span { padding: 8px 14px; }
+  .checks { display: grid; gap: 10px; }
+  .check { display: flex; gap: 12px; align-items: center; font-weight: 500; cursor: pointer; }
+  .check input { width: 22px; height: 22px; accent-color: var(--orange); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+  .f { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
+  .f.wide { grid-column: 1 / -1; }
+  .f input, .f textarea { font: 400 1.05rem var(--body); padding: 13px 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; width: 100%; color: var(--ink); }
+  .f input:focus, .f textarea:focus { border-color: var(--orange); outline: none; box-shadow: 0 0 0 3px rgba(255,77,0,.15); }
+  .f [aria-invalid="true"] { border-color: #c62828; background: #fff6f6; }
+  .photo-tip { display: flex; gap: 10px; align-items: flex-start; background: var(--orange-soft); padding: 12px 16px; border-radius: 10px; margin: 20px 0 0; font-size: .95rem; }
+  .photo-tip svg { color: var(--orange-dk); flex: none; margin-top: 3px; }
+  .photo-tip a { color: var(--orange-dk); font-weight: 700; }
+  .err { color: #b71c1c; font-weight: 600; margin: 16px 0 0; }
+  .nav-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .nav-row .btn-ghost { color: var(--steel); border-color: var(--line); }
+  .done { text-align: center; outline: none; }
+  .done-icon { width: 76px; height: 76px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; margin: 4px auto 18px; }
+  .done .lead { margin-inline: auto; }
+  .done .lead a { color: var(--orange-dk); font-weight: 700; }
+  .handoff { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 8px 0 14px; }
+  .demo-note { font-size: .85rem; color: var(--muted); max-width: 52ch; margin: 0 auto 26px; }
+  .done h3 { font-size: 1.3rem; margin-top: 10px; }
+  .summary { text-align: left; background: var(--cream); border-radius: 12px; padding: 18px 20px; white-space: pre-wrap; font: .92rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; max-width: 560px; margin: 0 auto 20px; }
+  .back-home { color: var(--orange-dk); font-weight: 700; }
+
+  .q-side { position: sticky; top: 100px; display: grid; gap: 16px; }
+  .side-card { background: var(--ink); color: #f1eee9; border-radius: 18px; padding: 26px; }
+  .side-card h3 { color: #fff; }
+  .live { margin: 0 0 18px; display: grid; gap: 0; }
+  .live div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #30353b; font-size: .95rem; }
+  .live dt { color: #a9a49c; }
+  .live dd { margin: 0; font-weight: 600; text-align: right; }
+  .side-trust { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: .95rem; }
+  .side-trust li { display: flex; gap: 10px; align-items: center; }
+  .side-trust svg { color: var(--orange); }
+  .side-call { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; text-align: center; }
+  .side-call p { font-weight: 700; margin-bottom: 10px; }
+  .side-call .btn { width: 100%; }
+  .side-call small { display: block; margin-top: 10px; color: var(--muted); }
+
+  @media (max-width: 980px) {
+    .q-grid { grid-template-columns: 1fr; }
+    .q-side { position: static; }
+    .side-card { display: none; }
+  }
+  @media (max-width: 640px) {
+    .type-pick { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pick span { font-size: .92rem; padding: 8px 10px; }
+    .q-field.two, .fields { grid-template-columns: 1fr; }
+    .progress li { font-size: .85rem; gap: 6px; }
+    .nav-row .btn { flex: 1; }
+    .nav-row > span { display: none; }
+  }
+</style>
