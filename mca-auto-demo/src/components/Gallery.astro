@@ -1,0 +1,87 @@
+---
+// Photo grid with optional category filters and a keyboard-friendly lightbox.
+import { Image, getImage } from 'astro:assets';
+import type { Photo } from '../data/photos';
+const { items, filters = false, limit } = Astro.props as { items: Photo[]; filters?: boolean; limit?: number };
+const shown = limit ? items.slice(0, limit) : items;
+const cats = [...new Map(items.map((p) => [p.category, p.label])).entries()];
+const full = await Promise.all(shown.map((p) => getImage({ src: p.src, width: Math.min(p.src.width, 1600), format: 'webp' })));
+---
+<div class="gallery" data-gallery>
+  {filters && (
+    <div class="filters" role="group" aria-label="Filter photos">
+      <button class="chip on" data-filter="all" aria-pressed="true">All <span>{items.length}</span></button>
+      {cats.map(([c, label]) => <button class="chip" data-filter={c} aria-pressed="false">{label} <span>{items.filter((p) => p.category === c).length}</span></button>)}
+    </div>
+  )}
+  <ul class="grid">
+    {shown.map((p, i) => (
+      <li data-cat={p.category}>
+        <button class="tile" data-full={full[i].src} data-label={p.label} aria-label={`Open photo: ${p.alt ?? p.label}`}>
+          <Image src={p.src} alt={p.alt ?? `${p.label} at Middle Country Automotive`} widths={[360, 600].filter((w) => w <= p.src.width).concat(p.src.width < 360 ? [p.src.width] : [])} sizes="(max-width: 600px) 50vw, 300px" loading="lazy" />
+          <span class="tag">{p.label}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <dialog class="lightbox" aria-label="Photo">
+    <button class="lb-close" aria-label="Close">×</button>
+    <button class="lb-nav lb-prev" aria-label="Previous photo">‹</button>
+    <figure><img alt="" /><figcaption></figcaption></figure>
+    <button class="lb-nav lb-next" aria-label="Next photo">›</button>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const chips = g.querySelectorAll<HTMLButtonElement>('.chip');
+    const items = [...g.querySelectorAll<HTMLLIElement>('.grid li')];
+    const apply = (f: string) => {
+      chips.forEach((c) => { const on = c.dataset.filter === f; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+      items.forEach((li) => (li.hidden = f !== 'all' && li.dataset.cat !== f));
+    };
+    chips.forEach((c) => c.addEventListener('click', () => { apply(c.dataset.filter!); history.replaceState(null, '', c.dataset.filter === 'all' ? location.pathname : `#${c.dataset.filter}`); }));
+    const h = location.hash.slice(1);
+    if (h && g.querySelector(`[data-filter="${h}"]`)) apply(h);
+
+    const dlg = g.querySelector('dialog')!; const img = dlg.querySelector('img')!; const cap = dlg.querySelector('figcaption')!;
+    let idx = 0;
+    const visible = () => items.filter((li) => !li.hidden).map((li) => li.querySelector<HTMLButtonElement>('.tile')!);
+    const show = (i: number) => { const v = visible(); idx = (i + v.length) % v.length; const t = v[idx]; img.src = t.dataset.full!; img.alt = t.querySelector('img')?.alt || t.dataset.label!; cap.textContent = `${t.dataset.label} · ${idx + 1} of ${v.length}`; };
+    g.querySelectorAll<HTMLButtonElement>('.tile').forEach((t) => t.addEventListener('click', () => { show(visible().indexOf(t)); dlg.showModal(); }));
+    dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(idx - 1));
+    dlg.querySelector('.lb-next')!.addEventListener('click', () => show(idx + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(idx - 1); if (e.key === 'ArrowRight') show(idx + 1); });
+  });
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+  .chip { font: 600 .95rem var(--body); border: 1.5px solid var(--line); background: #fff; padding: 9px 16px; border-radius: 999px; cursor: pointer; color: var(--ink); }
+  .chip span { color: var(--muted); font-weight: 500; margin-left: 4px; }
+  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.on span { color: #bbb; }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .grid li[hidden] { display: none; }
+  .tile { all: unset; cursor: zoom-in; display: block; position: relative; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: var(--mist); width: 100%; }
+  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .tile:hover :global(img) { transform: scale(1.05); }
+  .tile:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 3px; }
+  .tag { position: absolute; left: 10px; bottom: 10px; background: rgba(13,16,48,.85); color: #fff; font-size: .8rem; font-weight: 600; padding: 5px 10px; border-radius: 6px; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr 1fr; gap: 10px; } }
+
+  .lightbox { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+  .lightbox::backdrop { background: rgba(10, 11, 13, .92); }
+  .lightbox[open] { display: flex; align-items: center; justify-content: center; }
+  .lightbox figure { margin: 0; text-align: center; }
+  .lightbox img { max-width: min(92vw, 1100px); max-height: 82vh; width: auto; border-radius: 8px; margin: 0 auto; }
+  .lightbox figcaption { color: #ddd; margin-top: 12px; font-size: .95rem; }
+  .lb-close, .lb-nav { position: fixed; background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 50%; width: 52px; height: 52px; font-size: 2rem; line-height: 1; cursor: pointer; }
+  .lb-close { top: 18px; right: 18px; }
+  .lb-prev { left: 16px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 16px; top: 50%; transform: translateY(-50%); }
+  .lb-close:hover, .lb-nav:hover { background: var(--brand-2); }
+  @media (max-width: 600px) { .lb-nav { top: auto; bottom: 22px; transform: none; } }
+</style>

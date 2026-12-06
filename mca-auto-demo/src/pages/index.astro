@@ -1,0 +1,466 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import Gallery from '../components/Gallery.astro';
+import QuoteBand from '../components/QuoteBand.astro';
+import { site, locations } from '../data/site';
+import { services, symptoms, bySlug } from '../data/services';
+import { photos, photo } from '../data/photos';
+import { faqs } from '../data/faq';
+import { reviews } from '../data/reviews';
+import selden from '../assets/places/selden-crew.jpg';
+import centereach from '../assets/places/centereach-crew.jpg';
+
+const crew = { selden, centereach };
+const featured = ['repairs-02', 'tires-brakes-03', 'shop-02', 'repairs-09', 'team-02', 'repairs-15', 'tires-brakes-04', 'shop-06', 'repairs-05', 'team-04'].map((f) => photo(`${f}.jpg`));
+const reviewFmt = site.reviewCount.toLocaleString('en-US');
+const years = new Date().getFullYear() - site.founded;
+---
+<Base>
+  <!-- HERO -->
+  <section class="hero dark">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Selden & Centereach · Since {site.founded}</p>
+        <h1>Honest auto repair. <span class="rotator" aria-live="off">Done <span class="word" data-words="right.|on time.|fairly.|right.">right.</span></span></h1>
+        <p class="lead">Two locally owned shops on Middle Country Road, {years} years strong. Tell us what your car is doing and get a clear price and a time that works, with every repair covered by a {site.warranty} nationwide warranty.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="/quote/">Get a free quote <Icon name="arrow" /></a>
+          <a class="btn btn-ghost" href="#locations"><Icon name="phone" /> Call a shop</a>
+        </div>
+        <a class="hero-rating" href="#reviews">
+          <span class="stars" aria-hidden="true">{[1,2,3,4,5].map(() => <Icon name="star" size={20} />)}</span>
+          <span><strong>{site.rating} out of 5</strong> from {reviewFmt} customer reviews</span>
+        </a>
+      </div>
+      <div class="hero-media">
+        <div class="hm-main"><Image src={photo('repairs-01.jpg').src} alt="A classic red Chevrolet Nova up on the lift in one of our service bays" widths={[700, 1200]} sizes="(max-width: 900px) 100vw, 620px" loading="eager" fetchpriority="high" /></div>
+        <div class="hm-small"><Image src={photo('tires-brakes-01.jpg').src} alt="Technician servicing a front brake" width={360} /></div>
+        <div class="seal" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><defs><path id="ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" /></defs><text><textPath href="#ring">NATIONWIDE WARRANTY • EVERY REPAIR • </textPath></text></svg>
+          <span><b>24</b>mo / 24k mi</span>
+        </div>
+        <figure class="hm-quote">
+          <blockquote>“{reviews[0].text}”</blockquote>
+          <figcaption><span class="stars">{[1,2,3,4,5].map(() => <Icon name="star" size={13} />)}</span> {reviews[0].name}, {reviews[0].shop} customer</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK START -->
+  <section class="quick" id="services">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow">Start here</p>
+        <h2>What does your car need?</h2>
+        <p class="lead">Tap a service to start your quote. It takes about a minute and you’ll hear back from a real person at the shop.</p>
+      </div>
+      <ul class="svc-grid">
+        {services.map((s) => (
+          <li class="reveal">
+            <a class="svc" href={`/quote/?service=${s.slug}`}>
+              <span class="svc-ic"><Icon name={s.icon} size={30} /></span>
+              <strong>{s.name}</strong>
+              <span class="svc-txt">{s.short}</span>
+              <span class="svc-go">Get a quote <Icon name="arrow" size={16} /></span>
+            </a>
+          </li>
+        ))}
+        <li class="reveal">
+          <a class="svc svc-unsure" href="#helper">
+            <span class="svc-ic"><Icon name="help" size={30} /></span>
+            <strong>Not sure what’s wrong?</strong>
+            <span class="svc-txt">Tell us what the car is doing and we’ll point you in the right direction.</span>
+            <span class="svc-go">Use the helper <Icon name="arrow" size={16} /></span>
+          </a>
+        </li>
+      </ul>
+      <p class="makes">We service <strong>foreign & domestic</strong> cars, SUVs, vans and trucks: {site.makes.join(' · ')} and more.</p>
+    </div>
+  </section>
+
+  <!-- PERKS -->
+  <section class="perks dark">
+    <div class="wrap perk-grid">
+      {site.perks.map((p) => (
+        <div class="perk reveal"><Icon name={p.icon} size={30} /><div><strong>{p.title}</strong><span>{p.text}</span></div></div>
+      ))}
+    </div>
+  </section>
+
+  <!-- SYMPTOM HELPER -->
+  <section class="helper mist" id="helper">
+    <div class="wrap helper-grid">
+      <div>
+        <p class="eyebrow">Not sure what’s wrong?</p>
+        <h2>What’s your car doing?</h2>
+        <p class="lead">Pick the closest match. We’ll tell you what it usually means and start your quote with the right service. Our techs confirm everything in person.</p>
+        <div class="sym-chips" role="group" aria-label="What is your car doing">
+          {symptoms.map((s, i) => <button class:list={['sym', { on: i === 0 }]} data-sym={s.id} aria-pressed={i === 0 ? 'true' : 'false'}><Icon name={s.icon} size={18} /> {s.label}</button>)}
+        </div>
+      </div>
+      <div class="sym-results" aria-live="polite">
+        {symptoms.map((s, i) => (
+          <div class="result" data-result={s.id} hidden={i !== 0}>
+            <p class="result-k">What it usually means</p>
+            <p class="note">{s.note}</p>
+            <p class="result-k">Where to start</p>
+            <ul>
+              {s.picks.map((slug) => {
+                const sv = bySlug[slug];
+                return (
+                  <li>
+                    <span class="r-ic"><Icon name={sv.icon} size={26} /></span>
+                    <div><strong>{sv.name}</strong><span>{sv.short}</span></div>
+                  </li>
+                );
+              })}
+            </ul>
+            <a class="btn btn-blue" href={`/quote/?service=${s.picks[0]}&symptom=${s.id}`}>Get a quote for this <Icon name="arrow" /></a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>No runaround. No surprises.</h2>
+        <p class="lead">Here’s what to expect from the first call to picking up your keys.</p>
+      </div>
+      <!-- PLACEHOLDER: steps 2 and 3 describe a standard approve-before-work process. Confirm with the owner. -->
+      <ol class="steps">
+        <li class="reveal"><span class="num">1</span><h3>Tell us what’s up</h3><p>Request a quote online in about a minute, or call either shop.</p></li>
+        <li class="reveal"><span class="num">2</span><h3>Pick a time</h3><p>We call you back to confirm a drop-off time. Can’t make business hours? Use the after-hours key drop.</p></li>
+        <li class="reveal"><span class="num">3</span><h3>Approve the price</h3><p>We diagnose it, explain it in plain English and give you the price before any work begins.</p></li>
+        <li class="reveal"><span class="num">4</span><h3>Drive away covered</h3><p>Every repair is backed by our {site.warranty} nationwide warranty.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="reviews dark" id="reviews">
+    <div class="wrap">
+      <div class="rev-head">
+        <div>
+          <p class="eyebrow">Reviews</p>
+          <h2>Long Island drivers keep coming back</h2>
+        </div>
+        <div class="rev-score">
+          <strong>{site.rating}</strong>
+          <div><span class="stars">{[1,2,3,4,5].map(() => <Icon name="star" size={22} />)}</span><span>{reviewFmt} reviews</span></div>
+        </div>
+      </div>
+      <ul class="rev-grid">
+        {reviews.map((r) => (
+          <li class="reveal">
+            <span class="stars" aria-label="5 stars">{[1,2,3,4,5].map(() => <Icon name="star" size={16} />)}</span>
+            <blockquote>“{r.text}”</blockquote>
+            <p class="who"><strong>{r.name}</strong>{r.shop && <span> · {r.shop} customer</span>}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="rev-more"><a href={site.facebook} rel="noopener" target="_blank">Read more reviews on Facebook <Icon name="arrow" size={16} /></a></p>
+    </div>
+  </section>
+
+  <!-- SPECIAL -->
+  <section class="special" id="special">
+    <div class="wrap special-in">
+      <div class="coupon reveal">
+        <span class="c-tag">Current special</span>
+        <h2>{site.special.title}</h2>
+        <p>{site.special.text}</p>
+        <small>{site.special.expires} · Mention it when you book · Both locations</small>
+      </div>
+      <div class="special-side">
+        <h3>Ask about our discounts</h3>
+        <p>Military, seniors and first responders save on service at both shops. Just tell us when you book.</p>
+        <a class="btn btn-dark" href="/quote/">Book with a discount <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATIONS -->
+  <section class="locations mist" id="locations">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Two shops, one family</p>
+        <h2>Find your nearest shop</h2>
+        <p class="lead">Both shops are on Middle Country Road, about 3 miles apart, with the same team standards and the same warranty.</p>
+      </div>
+      <div class="loc-grid">
+        {locations.map((l) => (
+          <article class="loc reveal">
+            <Image src={crew[l.id]} alt={`The ${l.short} crew outside the shop`} widths={[544]} sizes="(max-width: 900px) 100vw, 560px" class="loc-img" />
+            <div class="loc-body">
+              <p class="loc-since">{l.since}</p>
+              <h3>{l.short} <span>{l.name}</span></h3>
+              <p>{l.blurb}</p>
+              <ul class="loc-facts">
+                <li><Icon name="pin" /> <a href={l.mapUrl} rel="noopener" target="_blank">{l.street}, {l.city}, NY {l.zip}</a></li>
+                <li><Icon name="clock" /> <span>Mon–Fri 8 am – 6 pm · Sat 8 am – 2 pm · Sun closed</span></li>
+                <li><Icon name="key" /> <span>After-hours key drop available</span></li>
+              </ul>
+              <div class="loc-actions">
+                <a class="btn btn-blue" href={l.phoneHref}><Icon name="phone" /> {l.phone}</a>
+                <a class="btn btn-primary" href={`/quote/?shop=${l.id}`}>Book here</a>
+                <a class="btn btn-ghost" href={l.mapUrl} rel="noopener" target="_blank"><Icon name="pin" /> Directions</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <details class="dropoff">
+        <summary><Icon name="key" /> How the after-hours drop-off works</summary>
+        <ol>
+          <li>Park in any open spot on our lot. Take your valuables and lock the car.</li>
+          <li>Fill out an “Early/Late” envelope from the dispenser at the drop box and seal your keys inside.</li>
+          <li>Drop the envelope through the slot. We’ll call you the next business day.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- WHY / STORY -->
+  <section class="why" id="why">
+    <div class="wrap why-grid">
+      <div class="why-media reveal">
+        <Image src={photo('team-01.jpg').src} alt="Three members of the Middle Country Automotive team in the shop" widths={[640, 1000]} sizes="(max-width: 900px) 100vw, 560px" />
+        <Image src={photo('shop-01.jpg').src} alt="The Centereach crew in front of the Middle Country Automotive II shop" width={420} class="why-small" />
+      </div>
+      <div>
+        <p class="eyebrow">Since {site.founded}</p>
+        <h2>The neighborhood shop that explains things</h2>
+        <p class="lead">For more than six decades we’ve fixed cars for Selden and Centereach families. Our technicians work one-on-one with you, show you what they found and help you plan what can wait.</p>
+        <ul class="check-list">
+          <li>ASE-certified technicians who keep training on new technology</li>
+          <li>Certified New York State inspection station, emissions repairs and diagnostics</li>
+          <li>Dealer-quality maintenance that keeps your factory warranty in effect</li>
+          <li>Certified hybrid repair at our Centereach shop</li>
+          <li>BBB accredited with an A+ rating, and voted Best of Long Island</li>
+        </ul>
+        <a class="btn btn-dark" href="/shop/">Meet the team & see the shop <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTOS -->
+  <section class="work mist">
+    <div class="wrap">
+      <div class="section-head work-head">
+        <div>
+          <p class="eyebrow">Inside the shop</p>
+          <h2>Clean bays. Real people.</h2>
+        </div>
+        <a class="btn btn-dark" href="/shop/">See all {photos.length} photos <Icon name="arrow" /></a>
+      </div>
+      <Gallery items={featured} />
+    </div>
+  </section>
+
+  <!-- TOWNS -->
+  <div class="towns" aria-label="Communities we serve">
+    <div class="towns-track">
+      {[0, 1].map((k) => <div class="towns-set" aria-hidden={k === 1 ? 'true' : undefined}>{site.towns.map((t) => <span>{t}</span>)}</div>)}
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <div>
+        <p class="eyebrow">Good questions</p>
+        <h2>Before you come in</h2>
+        <p class="lead">What customers ask us most. Don’t see yours? Give either shop a call.</p>
+        <div class="faq-calls">
+          {locations.map((l) => <a class="btn btn-ghost" href={l.phoneHref}><Icon name="phone" /> {l.short} {l.phone}</a>)}
+        </div>
+      </div>
+      <div class="faq-list">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <QuoteBand />
+</Base>
+
+<script>
+  // Rotating hero word (skipped for reduced motion)
+  const w = document.querySelector<HTMLElement>('.rotator .word');
+  if (w && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words = w.dataset.words!.split('|'); let i = 0;
+    setInterval(() => {
+      w.classList.add('out');
+      setTimeout(() => { i = (i + 1) % words.length; w.textContent = words[i]; w.classList.remove('out'); }, 320);
+    }, 2600);
+  }
+  // Symptom helper
+  const syms = document.querySelectorAll<HTMLButtonElement>('.sym');
+  syms.forEach((b) => b.addEventListener('click', () => {
+    syms.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    document.querySelectorAll<HTMLElement>('[data-result]').forEach((r) => (r.hidden = r.dataset.result !== b.dataset.sym));
+  }));
+</script>
+
+<style>
+  .hero { padding: 64px 0 104px; background: radial-gradient(900px 520px at 85% 10%, rgba(64, 64, 184, .55) 0%, transparent 65%), linear-gradient(160deg, var(--navy), var(--ink) 70%); position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(-45deg, var(--yellow) 0 18px, var(--ink) 18px 36px); opacity: .9; }
+  .hero-grid { display: grid; grid-template-columns: 1.02fr 1fr; gap: 60px; align-items: center; }
+  .hero h1 { color: #fff; margin-bottom: .32em; }
+  .rotator { display: block; color: var(--yellow); }
+  .word { display: inline-block; transition: opacity .3s ease, transform .3s ease; }
+  .word.out { opacity: 0; transform: translateY(12px); }
+  .hero .lead { color: #c9cce4; }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin: 30px 0 28px; }
+  .hero .btn-ghost { color: #fff; border-color: rgba(255,255,255,.45); }
+  .hero .btn-ghost:hover { border-color: #fff; }
+  .hero-rating { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: #dfe1f0; font-size: 1rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); padding: 10px 16px; border-radius: 12px; }
+  .hero-rating strong { color: #fff; }
+  .hero-media { position: relative; padding: 0 0 56px 48px; }
+  .hm-main { border-radius: 22px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); aspect-ratio: 4 / 3.3; border: 1px solid rgba(255,255,255,.12); }
+  .hm-main :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 35% center; }
+  .hm-small { position: absolute; left: 0; bottom: 0; width: 34%; aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 5px solid var(--ink); box-shadow: var(--shadow); }
+  .hm-small :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .seal { position: absolute; right: -20px; top: -30px; width: 132px; height: 132px; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center; box-shadow: 0 14px 30px -10px rgba(0,0,0,.6); }
+  .seal svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 22s linear infinite; }
+  .seal text { font: 700 10.5px var(--body); letter-spacing: .18em; fill: var(--ink); }
+  .seal span { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: .9rem; line-height: .9; text-align: center; }
+  .seal b { display: block; font-size: 2.6rem; font-weight: 800; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .seal svg { animation: none; } }
+  .hm-quote { position: absolute; right: 14px; bottom: 0; margin: 0; background: #fff; color: var(--ink); border-radius: 14px; padding: 16px 18px; max-width: 300px; box-shadow: var(--shadow); border-left: 5px solid var(--yellow); }
+  .hm-quote blockquote { margin: 0 0 6px; font-size: .92rem; line-height: 1.45; font-weight: 500; }
+  .hm-quote figcaption { font-size: .8rem; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  @media (max-width: 960px) {
+    .hero { padding: 40px 0 84px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+    .hero-media { padding: 0 0 80px; }
+    .hm-small { display: none; }
+    .seal { right: 8px; top: -26px; width: 104px; height: 104px; }
+    .seal b { font-size: 2rem; } .seal text { font-size: 10px; }
+    .hm-quote { left: 12px; right: 12px; max-width: none; }
+  }
+
+  .svc-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .svc { display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; height: 100%; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 22px 18px; text-decoration: none; transition: transform .2s, box-shadow .2s, border-color .2s; }
+  .svc:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--brand); }
+  .svc-ic { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); margin-bottom: 8px; transition: background .2s, color .2s; }
+  .svc:hover .svc-ic { background: var(--brand); color: var(--yellow); }
+  .svc strong { font-family: var(--display); font-size: 1.5rem; text-transform: uppercase; line-height: 1; }
+  .svc-txt { font-size: .95rem; color: var(--muted); line-height: 1.45; }
+  .svc-go { font-weight: 700; color: var(--brand); display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; margin-top: 8px; }
+  .svc-unsure { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .svc-unsure .svc-ic { background: var(--yellow); color: var(--ink); }
+  .svc-unsure .svc-txt { color: #c3c6dc; } .svc-unsure .svc-go { color: var(--yellow); }
+  .makes { text-align: center; color: var(--steel); margin: 34px auto 0; max-width: 70ch; font-size: 1rem; }
+  @media (max-width: 560px) {
+    .svc-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .svc { padding: 14px; } .svc-ic { width: 44px; height: 44px; margin-bottom: 4px; } .svc-ic :global(svg) { width: 24px; height: 24px; }
+    .svc strong { font-size: 1.22rem; } .svc-txt { display: none; } .svc-go { font-size: .85rem; }
+  }
+
+  .perks { padding: 44px 0; background: var(--brand); }
+  .perk-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; }
+  .perk { display: grid; gap: 10px; color: #fff; align-content: start; }
+  .perk :global(svg) { color: var(--yellow); }
+  .perk strong { display: block; font-size: .98rem; line-height: 1.3; }
+  .perk span { font-size: .88rem; color: #d3d5f2; }
+  @media (max-width: 1060px) { .perk-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 560px) { .perk-grid { grid-template-columns: 1fr 1fr; gap: 22px 16px; } }
+
+  .helper-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: start; }
+  .sym-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .sym { display: inline-flex; align-items: center; gap: 8px; font: 600 .98rem var(--body); padding: 11px 16px; border-radius: 999px; border: 2px solid var(--line); background: #fff; cursor: pointer; color: var(--ink); transition: all .15s; text-align: left; }
+  .sym:hover { border-color: var(--brand); }
+  .sym.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .sym.on :global(svg) { color: var(--yellow); }
+  .sym-results { background: #fff; border-radius: 20px; padding: 30px; box-shadow: var(--shadow); border-top: 6px solid var(--yellow); }
+  .result-k { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-size: .95rem; margin-bottom: 8px; }
+  .note { font-size: 1.12rem; font-weight: 500; margin-bottom: 22px; }
+  .result ul { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 12px; }
+  .result li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--line); }
+  .r-ic { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 12px; background: var(--brand-soft); color: var(--brand); }
+  .result strong { font-family: var(--display); font-size: 1.35rem; text-transform: uppercase; display: block; line-height: 1.05; }
+  .result li span { font-size: .93rem; color: var(--muted); line-height: 1.4; }
+  @media (max-width: 900px) { .helper-grid { grid-template-columns: 1fr; gap: 28px; } .sym-results { padding: 20px; } }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .steps li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px; position: relative; }
+  .steps li:not(:last-child)::after { content: ''; position: absolute; top: 52px; right: -22px; width: 22px; height: 3px; background: var(--yellow); }
+  .num { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand); color: var(--yellow); font-family: var(--display); font-weight: 800; font-size: 1.7rem; margin-bottom: 16px; }
+  .steps p { margin: 0; color: var(--steel); font-size: 1rem; }
+  @media (max-width: 1000px) { .steps { grid-template-columns: 1fr 1fr; } .steps li::after { display: none; } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+
+  .rev-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+  .rev-head h2 { margin: 0; max-width: 16ch; }
+  .rev-score { display: flex; align-items: center; gap: 16px; }
+  .rev-score > strong { font-family: var(--display); font-size: 4.6rem; line-height: .9; color: var(--yellow); }
+  .rev-score div { display: grid; gap: 4px; color: #b9bdd6; }
+  .rev-grid { list-style: none; margin: 0; padding: 0; columns: 3 300px; column-gap: 18px; }
+  .rev-grid li { break-inside: avoid; margin-bottom: 18px; background: #161a45; border: 1px solid #262a5a; border-radius: 16px; padding: 22px; }
+  .rev-grid blockquote { margin: 12px 0 14px; font-size: 1.02rem; line-height: 1.55; color: #e9ebf7; }
+  .who { margin: 0; font-size: .92rem; color: #9ea2c2; }
+  .who strong { color: #fff; }
+  .rev-more { margin: 14px 0 0; }
+  .rev-more a { color: var(--yellow); font-weight: 700; display: inline-flex; gap: 8px; align-items: center; }
+
+  .special { padding: 72px 0; }
+  .special-in { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
+  .coupon { position: relative; border: 3px dashed var(--brand); border-radius: 20px; padding: 34px 36px; background: linear-gradient(135deg, #fffbea, #fff); }
+  .c-tag { display: inline-block; background: var(--brand); color: #fff; font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; padding: 6px 12px; border-radius: 6px; margin-bottom: 14px; }
+  .coupon h2 { color: var(--brand); margin-bottom: .2em; }
+  .coupon p { font-size: 1.08rem; color: var(--steel); }
+  .coupon small { color: var(--muted); font-weight: 600; }
+  .special-side h3 { font-size: 1.9rem; }
+  .special-side p { color: var(--steel); }
+  @media (max-width: 860px) { .special-in { grid-template-columns: 1fr; } .coupon { padding: 26px 22px; } }
+
+  .loc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .loc { background: #fff; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; }
+  .loc :global(.loc-img) { width: 100%; aspect-ratio: 544 / 226; object-fit: cover; }
+  .loc-body { padding: 26px 28px 28px; display: flex; flex-direction: column; flex: 1; }
+  .loc-since { font-weight: 700; color: var(--brand); font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .loc h3 { font-size: 2.3rem; margin-bottom: .3em; }
+  .loc h3 span { display: block; font-size: 1rem; color: var(--muted); letter-spacing: .06em; margin-top: 4px; font-weight: 600; }
+  .loc-facts { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 10px; font-size: .98rem; }
+  .loc-facts li { display: flex; gap: 10px; align-items: flex-start; }
+  .loc-facts :global(svg) { color: var(--brand); flex: none; margin-top: 3px; }
+  .loc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+  .loc-actions .btn { padding: 13px 18px; font-size: 1.1rem; }
+  .loc-actions .btn-ghost { color: var(--ink); border-color: var(--line); }
+  .dropoff { margin-top: 22px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 0 24px; }
+  .dropoff summary { cursor: pointer; font-weight: 700; padding: 18px 0; display: flex; align-items: center; gap: 10px; list-style: none; }
+  .dropoff summary::-webkit-details-marker { display: none; }
+  .dropoff summary :global(svg) { color: var(--brand); }
+  .dropoff ol { margin: 0 0 20px; padding-left: 22px; color: var(--steel); display: grid; gap: 6px; }
+  @media (max-width: 900px) { .loc-grid { grid-template-columns: 1fr; } .loc-body { padding: 22px; } }
+
+  .why-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 64px; align-items: center; }
+  .why-media { position: relative; padding-bottom: 60px; }
+  .why-media :global(img) { width: 100%; border-radius: 18px; object-fit: cover; aspect-ratio: 4 / 3.2; }
+  .why-media :global(.why-small) { position: absolute; right: -20px; bottom: 0; width: 52%; aspect-ratio: 4 / 3; border: 6px solid #fff; box-shadow: var(--shadow); }
+  @media (max-width: 900px) { .why-grid { grid-template-columns: 1fr; gap: 30px; } .why-media :global(.why-small) { right: 10px; } }
+
+  .work-head { max-width: none; display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+
+  .towns { background: var(--yellow); color: var(--ink); overflow: hidden; padding: 18px 0; }
+  .towns-track { display: flex; width: max-content; animation: marquee 55s linear infinite; }
+  .towns-set { display: flex; }
+  .towns span { font-family: var(--display); font-weight: 800; font-size: 1.6rem; text-transform: uppercase; letter-spacing: .05em; padding: 0 22px; white-space: nowrap; display: inline-flex; align-items: center; gap: 44px; }
+  .towns span::after { content: ''; width: 9px; height: 9px; background: var(--brand); border-radius: 50%; margin-right: -22px; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .towns-track { animation: none; width: auto; } .towns-set + .towns-set { display: none; } .towns-set { flex-wrap: wrap; justify-content: center; } }
+
+  .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; }
+  .faq-calls { display: grid; gap: 10px; justify-items: start; }
+  .faq-calls .btn { font-size: 1.1rem; padding: 13px 18px; }
+  @media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; gap: 24px; } }
+</style>

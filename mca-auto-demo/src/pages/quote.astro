@@ -1,0 +1,412 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site, locations } from '../data/site';
+import { services, symptoms } from '../data/services';
+
+const makes = ['Chevrolet', 'Ford', 'Toyota', 'Honda', 'Jeep', 'Nissan', 'Hyundai', 'Subaru', 'Dodge / Ram', 'Kia', 'GMC', 'Volkswagen', 'BMW', 'Mercedes-Benz', 'Lexus', 'Other'];
+const thisYear = new Date().getFullYear();
+const years = Array.from({ length: 40 }, (_, i) => String(thisYear + 1 - i));
+const radio = (opts: string[]) => opts;
+const groups = {
+  miles: radio(['Under 30k', '30k–60k', '60k–100k', '100k–150k', '150k+', 'Not sure']),
+  drivable: radio(['Yes, it drives', 'Drives, but I’m worried', 'No, it won’t drive']),
+  when: radio(['As soon as possible', 'This week', 'Next week or later', 'Just want a price']),
+  dropoff: radio(['Drop off in the morning', 'Wait while it’s done', 'After-hours key drop']),
+};
+const addons = ['Oil change', 'NYS inspection', 'Tire rotation', 'Wiper blades', 'Multi-point check'];
+const discounts = ['Military', 'Senior', 'First responder', 'Food drive ($10 off)'];
+---
+<Base title="Get a Free Quote" description="Request a free auto repair quote or book service at Middle Country Automotive in Selden or Centereach, NY. Takes about a minute." hideQuoteBar>
+  <section class="quote-page">
+    <div class="wrap q-grid">
+      <div class="q-main">
+        <p class="eyebrow">Free quote · about 1 minute</p>
+        <h1>Get a quote or book service</h1>
+        <p class="lead">Three quick steps. A service advisor will call you back with a price and a time that works. Rough answers are fine: we confirm everything when we see the car.</p>
+
+        <ol class="progress" aria-label="Quote progress">
+          <li class="on" data-step-dot="1"><span>1</span> Service</li>
+          <li data-step-dot="2"><span>2</span> Your car</li>
+          <li data-step-dot="3"><span>3</span> When & who</li>
+        </ol>
+
+        <form id="quote" novalidate>
+          <!-- STEP 1 -->
+          <fieldset class="step" data-step="1">
+            <legend><h2>What can we help with?</h2></legend>
+            <div class="type-pick">
+              {services.map((s) => (
+                <label class="pick">
+                  <input type="radio" name="service" value={s.slug} data-label={s.name} />
+                  <span class="p-ic"><Icon name={s.icon} size={26} /></span>
+                  <span class="p-name">{s.name}</span>
+                  <i class="tick"><Icon name="check" size={14} /></i>
+                </label>
+              ))}
+              <label class="pick pick-unsure">
+                <input type="radio" name="service" value="not-sure" data-label="Not sure – needs a diagnosis" />
+                <span class="p-ic"><Icon name="help" size={26} /></span>
+                <span class="p-name">Not sure: something’s wrong</span>
+                <i class="tick"><Icon name="check" size={14} /></i>
+              </label>
+            </div>
+            <p class="err" data-err="1" hidden>Pick one to continue. Choose “Not sure” and we’ll diagnose it.</p>
+            <div class="nav-row"><span></span><button type="button" class="btn btn-primary" data-next>Next: your car <Icon name="arrow" /></button></div>
+          </fieldset>
+
+          <!-- STEP 2 -->
+          <fieldset class="step" data-step="2" hidden>
+            <legend><h2>Tell us about your car</h2></legend>
+            <div class="fields three">
+              <label class="f"><span>Year</span>
+                <select name="year"><option value="">Year</option>{years.map((y) => <option>{y}</option>)}<option value="Older">Older</option></select>
+              </label>
+              <label class="f"><span>Make</span>
+                <select name="make"><option value="">Make</option>{makes.map((m) => <option>{m}</option>)}</select>
+              </label>
+              <label class="f"><span>Model</span><input name="model" placeholder="e.g. RAV4, F-150" autocomplete="off" /></label>
+            </div>
+            <div class="q-field">
+              <p class="q-label">About how many miles?</p>
+              <div class="seg">{groups.miles.map((o) => <label><input type="radio" name="miles" value={o} /><span>{o}</span></label>)}</div>
+            </div>
+            <div class="q-field">
+              <p class="q-label">What’s it doing? <small>Pick any that fit</small></p>
+              <div class="seg multi">{symptoms.map((s) => <label><input type="checkbox" name="symptom" value={s.label} data-key={s.id} /><span>{s.label}</span></label>)}</div>
+            </div>
+            <div class="q-field">
+              <p class="q-label">Can you drive it in?</p>
+              <div class="seg">{groups.drivable.map((o, i) => <label><input type="radio" name="drivable" value={o} checked={i === 0} /><span>{o}</span></label>)}</div>
+              <p class="tow-tip" data-tow hidden><Icon name="phone" size={18} /> If it won’t drive, call the shop after you send this and we’ll help you plan how to get it here.</p>
+            </div>
+            <div class="q-field">
+              <p class="q-label">While it’s here, also… <small>Optional</small></p>
+              <div class="seg multi">{addons.map((a) => <label><input type="checkbox" name="addon" value={a} /><span>{a}</span></label>)}</div>
+            </div>
+            <div class="nav-row"><button type="button" class="btn btn-ghost" data-back><Icon name="back" /> Back</button><button type="button" class="btn btn-primary" data-next>Next: when & who <Icon name="arrow" /></button></div>
+          </fieldset>
+
+          <!-- STEP 3 -->
+          <fieldset class="step" data-step="3" hidden>
+            <legend><h2>Which shop, and how do we reach you?</h2></legend>
+            <div class="shop-pick">
+              {locations.map((l) => (
+                <label class="shop">
+                  <input type="radio" name="shop" value={l.id} data-label={l.short} />
+                  <span><strong>{l.short}</strong><small>{l.street}</small></span>
+                </label>
+              ))}
+              <label class="shop">
+                <input type="radio" name="shop" value="either" data-label="Whichever is sooner" checked />
+                <span><strong>Either one</strong><small>Whichever can take me sooner</small></span>
+              </label>
+            </div>
+            <div class="q-field two">
+              <div>
+                <p class="q-label">When?</p>
+                <div class="seg">{groups.when.map((o, i) => <label><input type="radio" name="when" value={o} checked={i === 0} /><span>{o}</span></label>)}</div>
+              </div>
+              <div>
+                <p class="q-label">Drop-off</p>
+                <div class="seg">{groups.dropoff.map((o) => <label><input type="radio" name="dropoff" value={o} /><span>{o}</span></label>)}</div>
+              </div>
+            </div>
+            <div class="fields">
+              <label class="f"><span>Full name *</span><input name="name" autocomplete="name" required /></label>
+              <label class="f"><span>Mobile phone *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9()+\-.\s]{10,}" /></label>
+              <label class="f"><span>Email <small>optional</small></span><input name="email" type="email" autocomplete="email" /></label>
+              <div class="f">
+                <span>Best way to reach you</span>
+                <div class="seg small">{['Call', 'Text', 'Email'].map((o, i) => <label><input type="radio" name="contactBy" value={o} checked={i === 0} /><span>{o}</span></label>)}</div>
+              </div>
+              <label class="f wide"><span>Anything else? <small>When it happens, noises, recent work, best times to call…</small></span><textarea name="notes" rows="3"></textarea></label>
+            </div>
+            <div class="q-field checks">
+              <label class="check"><input type="checkbox" name="shuttle" value="Yes" /> I’ll need a ride (shuttle service)</label>
+            </div>
+            <div class="q-field">
+              <p class="q-label">Discounts <small>Pick any that apply</small></p>
+              <div class="seg multi">{discounts.map((d) => <label><input type="checkbox" name="discount" value={d} /><span>{d}</span></label>)}</div>
+            </div>
+            <p class="err" data-err="3" hidden>Please add your name and a phone number we can reach.</p>
+            <div class="nav-row"><button type="button" class="btn btn-ghost" data-back><Icon name="back" /> Back</button><button type="submit" class="btn btn-primary">Send my request <Icon name="arrow" /></button></div>
+          </fieldset>
+
+          <!-- DONE -->
+          <div class="step done" data-step="4" hidden tabindex="-1">
+            <div class="done-icon"><Icon name="check" size={40} /></div>
+            <h2 data-done-title>Thanks! One last step.</h2>
+            <div data-done-sent hidden>
+              <p class="lead">Your request is in. A service advisor will reach out during business hours ({site.hoursText}). Need us sooner? <a data-call-link href="#">Call the shop</a>.</p>
+            </div>
+            <div data-done-handoff>
+              <p class="lead">Send your request to the <strong data-shop-name>shop</strong> with one tap. Everything below is filled in for you.</p>
+              <div class="handoff">
+                <a class="btn btn-primary" data-sms href="#"><Icon name="chat" /> Send as a text</a>
+                <a class="btn btn-blue" data-call href="#"><Icon name="phone" /> <span data-call-text>Call the shop</span></a>
+                <button type="button" class="btn btn-ghost" data-copy><Icon name="copy" /> Copy details</button>
+              </div>
+              <p class="demo-note">Demo note: once a form inbox is connected (see README), requests go straight to the shop’s email with no extra tap.</p>
+            </div>
+            <h3>Your request</h3>
+            <pre class="summary" data-summary></pre>
+            <a href="/" class="back-home">← Back to home</a>
+          </div>
+        </form>
+      </div>
+
+      <aside class="q-side">
+        <div class="side-card">
+          <h3>Your request</h3>
+          <dl class="live">
+            <div><dt>Service</dt><dd data-live-service>—</dd></div>
+            <div><dt>Car</dt><dd data-live-car>—</dd></div>
+            <div><dt>Shop</dt><dd data-live-shop>Whichever is sooner</dd></div>
+            <div><dt>When</dt><dd data-live-when>As soon as possible</dd></div>
+          </dl>
+          <ul class="side-trust">
+            <li><Icon name="shield" size={18} /> {site.warranty} warranty</li>
+            <li><Icon name="star" size={18} /> {site.rating} stars · {site.reviewCount.toLocaleString('en-US')} reviews</li>
+            <li><Icon name="clock" size={18} /> Serving Long Island since {site.founded}</li>
+            <li><Icon name="check" size={18} /> Free quote, no obligation</li>
+          </ul>
+        </div>
+        <div class="side-call">
+          <p>Rather talk to someone?</p>
+          {locations.map((l) => <a class="btn btn-dark" href={l.phoneHref}><Icon name="phone" /> {l.short} {l.phone}</a>)}
+          <small>{site.hoursText} · Sun closed</small>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script define:vars={{ endpoint: site.formEndpoint, shops: Object.fromEntries(locations.map((l) => [l.id, { name: l.short, phone: l.phoneHref.replace('tel:', ''), display: l.phone }])) }}>
+  const form = document.getElementById('quote');
+  const steps = [...form.querySelectorAll('[data-step]')];
+  const dots = [...document.querySelectorAll('[data-step-dot]')];
+  const KEY = 'mca-quote';
+  let current = 1;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const go = (n, focus = true) => {
+    current = n;
+    steps.forEach((s) => (s.hidden = Number(s.dataset.step) !== n));
+    dots.forEach((d) => { const k = Number(d.dataset.stepDot); d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); });
+    if (focus) {
+      const top = form.getBoundingClientRect().top + scrollY - 110;
+      if (scrollY > top) scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
+      const h = steps[n - 1].querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+  };
+
+  const val = (name) => {
+    const els = form.elements.namedItem(name); if (!els) return '';
+    if (els instanceof RadioNodeList) { const v = [...els].filter((e) => e.checked).map((e) => e.value); return els[0]?.type === 'checkbox' ? v.join(', ') : (v[0] || ''); }
+    if (els.type === 'checkbox') return els.checked ? els.value : '';
+    return els.value.trim();
+  };
+  const labelOf = (name) => form.querySelector(`input[name=${name}]:checked`)?.dataset.label || '';
+  const car = () => [val('year'), val('make'), val('model')].filter(Boolean).join(' ');
+  const shop = () => shops[val('shop')] || shops.selden; // "either" → main shop handles it
+
+  const live = () => {
+    const set = (k, v) => { const el = document.querySelector(`[data-live-${k}]`); if (el) el.textContent = v || '—'; };
+    set('service', labelOf('service')); set('car', car()); set('shop', labelOf('shop')); set('when', val('when'));
+    document.querySelector('[data-tow]').hidden = val('drivable') !== 'No, it won’t drive';
+  };
+
+  const save = () => { const d = {}; new FormData(form).forEach((v, k) => { d[k] = d[k] ? [].concat(d[k], v) : v; }); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
+  const restore = () => {
+    let d; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {} if (!d) return;
+    form.querySelectorAll('input[type=checkbox]').forEach((c) => (c.checked = false));
+    Object.entries(d).forEach(([k, v]) => {
+      [].concat(v).forEach((vv) => {
+        const el = form.querySelector(`input[name="${k}"][value="${CSS.escape(String(vv))}"]`);
+        if (el) { el.checked = true; return; }
+        const f = form.elements.namedItem(k); if (f && !(f instanceof RadioNodeList) && f.type !== 'checkbox') f.value = vv;
+      });
+    });
+  };
+
+  const validate = (n) => {
+    const err = form.querySelector(`[data-err="${n}"]`);
+    let ok = true;
+    if (n === 1) ok = !!form.querySelector('input[name=service]:checked');
+    if (n === 3) {
+      ['name', 'phone'].forEach((k) => { const f = form.elements.namedItem(k); const good = f.checkValidity() && f.value.trim(); f.setAttribute('aria-invalid', good ? 'false' : 'true'); if (!good) ok = false; });
+      const e = form.elements.namedItem('email'); const eg = e.checkValidity(); e.setAttribute('aria-invalid', eg ? 'false' : 'true'); if (!eg) ok = false;
+    }
+    if (err) err.hidden = ok;
+    if (!ok) form.querySelector(`[data-step="${n}"] [aria-invalid="true"]`)?.focus();
+    return ok;
+  };
+
+  const summary = () => [
+    `SERVICE REQUEST (website)`,
+    `Service: ${labelOf('service')}`,
+    car() && `Car: ${car()}`, val('miles') && `Miles: ${val('miles')}`,
+    val('symptom') && `Symptoms: ${val('symptom')}`,
+    `Drivable: ${val('drivable')}`,
+    val('addon') && `Also: ${val('addon')}`,
+    `Shop: ${labelOf('shop')}`, `When: ${val('when')}`, val('dropoff') && `Drop-off: ${val('dropoff')}`,
+    val('shuttle') && `Needs shuttle: yes`, val('discount') && `Discount: ${val('discount')}`,
+    `@@`, `Name: ${val('name')}`, `Phone: ${val('phone')}`, val('email') && `Email: ${val('email')}`, `Contact by: ${val('contactBy')}`,
+    val('notes') && `Notes: ${val('notes')}`,
+  ].filter(Boolean).join('\n').replace('\n@@\n', '\n\n');
+
+  form.addEventListener('change', (e) => {
+    live(); save();
+    if (e.target.name === 'service' && current === 1) setTimeout(() => { if (validate(1)) go(2); }, 260);
+  });
+  form.addEventListener('input', () => { live(); save(); });
+  form.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => { if (validate(current)) go(current + 1); }));
+  form.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => go(current - 1)));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate(3)) return;
+    const text = summary(); const s = shop();
+    form.querySelector('[data-summary]').textContent = text;
+    let sent = false;
+    if (endpoint) {
+      try {
+        const fd = new FormData(form); fd.append('_subject', `Service request: ${labelOf('service')}, ${car() || 'car'} (${labelOf('shop')})`); fd.append('summary', text);
+        const r = await fetch(endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+        sent = r.ok;
+      } catch {}
+    }
+    form.querySelector('[data-done-sent]').hidden = !sent;
+    form.querySelector('[data-done-handoff]').hidden = sent;
+    form.querySelector('[data-done-title]').textContent = sent ? 'Thanks! We got it.' : 'Thanks! One last tap.';
+    form.querySelector('[data-shop-name]').textContent = `${s.name} shop`;
+    form.querySelector('[data-sms]').href = `sms:${s.phone}?&body=${encodeURIComponent(text)}`;
+    form.querySelector('[data-call]').href = `tel:${s.phone}`;
+    form.querySelector('[data-call-link]').href = `tel:${s.phone}`;
+    form.querySelector('[data-call-text]').textContent = `Call ${s.name} ${s.display}`;
+    if (sent) { try { localStorage.removeItem(KEY); } catch {} }
+    go(4);
+  });
+  form.querySelector('[data-copy]').addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(form.querySelector('[data-summary]').textContent); b.lastChild.textContent = ' Copied!'; } catch { b.lastChild.textContent = ' Select the text below'; }
+  });
+
+  // Start: restore draft, then apply ?service= / ?symptom= / ?shop= from links around the site
+  restore();
+  const params = new URLSearchParams(location.search);
+  const pick = (name, v) => { const r = v && form.querySelector(`input[name=${name}][value="${CSS.escape(v)}"]`); if (r) r.checked = true; return !!r; };
+  const hasService = pick('service', params.get('service'));
+  pick('shop', params.get('shop'));
+  const sym = params.get('symptom'); if (sym) { const c = form.querySelector(`input[name=symptom][data-key="${CSS.escape(sym)}"]`); if (c) c.checked = true; }
+  live();
+  if (hasService) go(2, false);
+</script>
+
+<style>
+  .quote-page { padding: 48px 0 96px; background: linear-gradient(var(--mist), var(--paper) 420px); }
+  .q-grid { display: grid; grid-template-columns: 1fr 340px; gap: 44px; align-items: start; }
+  .q-main { min-width: 0; }
+  .q-main h1 { font-size: clamp(2.4rem, 5vw, 4rem); }
+  .progress { list-style: none; padding: 0; margin: 28px 0 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .progress li { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--muted); padding-top: 12px; border-top: 4px solid var(--line); font-size: .98rem; }
+  .progress li span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--line); color: var(--ink); font-size: .85rem; flex: none; }
+  .progress li.on { color: var(--ink); border-color: var(--brand); }
+  .progress li.on span, .progress li.done span { background: var(--brand); color: #fff; }
+  .progress li.done { border-color: var(--brand); }
+  form { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 3.5vw, 36px); box-shadow: var(--shadow); }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 18px; }
+  legend h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0; outline: none; }
+  .type-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .pick { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; border: 2px solid var(--line); border-radius: 14px; padding: 16px 14px; cursor: pointer; transition: border-color .15s, transform .15s, background .15s; background: #fff; }
+  .pick:hover { border-color: var(--brand-2); }
+  .pick input { position: absolute; opacity: 0; pointer-events: none; }
+  .p-ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); }
+  .p-name { font-weight: 700; font-size: .98rem; line-height: 1.25; }
+  .pick .tick { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; opacity: 0; transform: scale(.6); transition: all .15s; }
+  .pick:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+  .pick:has(input:checked) .p-ic { background: var(--brand); color: var(--yellow); }
+  .pick:has(input:checked) .tick { opacity: 1; transform: none; }
+  .pick:has(input:focus-visible) { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+  .pick-unsure .p-ic { background: var(--yellow); color: var(--ink); }
+  .q-field { margin-bottom: 24px; }
+  .q-field.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .q-label { font-weight: 700; margin-bottom: 10px; }
+  .q-label small, .f small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg label { position: relative; cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span { display: inline-block; padding: 10px 16px; border: 2px solid var(--line); border-radius: 999px; font-weight: 600; font-size: .95rem; transition: all .12s; background: #fff; }
+  .seg label:hover span { border-color: var(--brand-2); }
+  .seg input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .seg.multi input:checked + span { background: var(--brand); border-color: var(--brand); }
+  .seg input:focus-visible + span { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+  .seg.small span { padding: 8px 14px; }
+  .tow-tip { display: flex; gap: 10px; align-items: flex-start; background: #fff7dc; border: 1px solid #f3dc8a; padding: 12px 16px; border-radius: 10px; margin: 14px 0 0; font-size: .95rem; }
+  .checks { display: grid; gap: 10px; }
+  .check { display: flex; gap: 12px; align-items: center; font-weight: 500; cursor: pointer; }
+  .check input { width: 22px; height: 22px; accent-color: var(--brand); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; margin-bottom: 24px; }
+  .fields.three { grid-template-columns: .8fr 1fr 1.2fr; }
+  .f { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; align-content: start; }
+  .f.wide { grid-column: 1 / -1; }
+  .f input, .f textarea, .f select { font: 400 1.05rem var(--body); padding: 13px 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; width: 100%; color: var(--ink); }
+  .f select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e2e82' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat; padding-right: 38px; }
+  .f input:focus, .f textarea:focus, .f select:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+  .f [aria-invalid="true"] { border-color: #c62828; background: #fff6f6; }
+  .shop-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+  .shop { position: relative; cursor: pointer; }
+  .shop input { position: absolute; opacity: 0; pointer-events: none; }
+  .shop > span { display: grid; gap: 2px; height: 100%; padding: 14px 16px; border: 2px solid var(--line); border-radius: 12px; transition: all .12s; }
+  .shop strong { font-family: var(--display); font-size: 1.35rem; text-transform: uppercase; line-height: 1; }
+  .shop small { color: var(--muted); font-size: .85rem; }
+  .shop input:checked + span { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+  .shop input:focus-visible + span { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+  .err { color: #b71c1c; font-weight: 600; margin: 16px 0 0; }
+  .nav-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .nav-row .btn-ghost { color: var(--steel); border-color: var(--line); }
+  .done { text-align: center; outline: none; }
+  .done-icon { width: 76px; height: 76px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; margin: 4px auto 18px; }
+  .done .lead { margin-inline: auto; }
+  .done .lead a { color: var(--brand); font-weight: 700; }
+  .handoff { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 8px 0 14px; }
+  .handoff .btn-ghost { color: var(--ink); border-color: var(--line); }
+  .demo-note { font-size: .85rem; color: var(--muted); max-width: 52ch; margin: 0 auto 26px; }
+  .done h3 { font-size: 1.3rem; margin-top: 10px; }
+  .summary { text-align: left; background: var(--mist); border-radius: 12px; padding: 18px 20px; white-space: pre-wrap; font: .92rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; max-width: 560px; margin: 0 auto 20px; }
+  .back-home { color: var(--brand); font-weight: 700; }
+
+  .q-side { position: sticky; top: 100px; display: grid; gap: 16px; }
+  .side-card { background: var(--ink); color: #eef0f8; border-radius: 18px; padding: 26px; }
+  .side-card h3 { color: #fff; }
+  .live { margin: 0 0 18px; }
+  .live div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #262a52; font-size: .95rem; }
+  .live dt { color: #9ea2c2; }
+  .live dd { margin: 0; font-weight: 600; text-align: right; }
+  .side-trust { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: .95rem; }
+  .side-trust li { display: flex; gap: 10px; align-items: center; }
+  .side-trust :global(svg) { color: var(--yellow); flex: none; }
+  .side-call { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; text-align: center; display: grid; gap: 10px; }
+  .side-call p { font-weight: 700; margin: 0; }
+  .side-call .btn { width: 100%; font-size: 1.1rem; padding: 13px 14px; }
+  .side-call small { color: var(--muted); }
+
+  @media (max-width: 1000px) {
+    .q-grid { grid-template-columns: 1fr; }
+    .q-side { position: static; }
+    .side-card { display: none; }
+  }
+  @media (max-width: 640px) {
+    .type-pick { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pick { padding: 12px; gap: 8px; } .p-ic { width: 40px; height: 40px; } .p-name { font-size: .92rem; }
+    .q-field.two, .fields, .fields.three { grid-template-columns: 1fr; }
+    .fields.three { grid-template-columns: 1fr 1fr; } .fields.three .f:last-child { grid-column: 1 / -1; }
+    .shop-pick { grid-template-columns: 1fr; }
+    .progress li { font-size: .85rem; gap: 6px; }
+    .nav-row .btn { flex: 1; }
+    .nav-row > span { display: none; }
+    .handoff .btn { width: 100%; }
+  }
+</style>

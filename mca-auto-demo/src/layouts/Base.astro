@@ -1,0 +1,211 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import logo from '../assets/brand/logo.png';
+import { site, locations } from '../data/site';
+import { services } from '../data/services';
+
+const { title, description = `${site.name}: trusted auto repair in Selden and Centereach, NY since ${site.founded}. Brakes, diagnostics, maintenance, NYS inspections, tires, A/C and more. ${site.warranty} warranty. Get a quote online.`, hideQuoteBar = false } = Astro.props as { title?: string; description?: string; hideQuoteBar?: boolean };
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Auto Repair in Selden & Centereach, NY`;
+const path = Astro.url.pathname;
+const active = (p: string) => (p === '/' ? path === '/' : path.startsWith(p));
+const schema = locations.map((l) => ({
+  '@context': 'https://schema.org', '@type': 'AutoRepair', name: l.name, telephone: l.phone,
+  address: { '@type': 'PostalAddress', streetAddress: l.street, addressLocality: l.city, addressRegion: 'NY', postalCode: l.zip, addressCountry: 'US' },
+  openingHours: ['Mo-Fr 08:00-18:00', 'Sa 08:00-14:00'], url: Astro.site?.href, sameAs: [site.facebook],
+}));
+const reviewFmt = site.reviewCount.toLocaleString('en-US');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content="noindex" /> <!-- demo: remove at launch -->
+  <link rel="icon" href="/favicon.png" type="image/png" />
+  <meta name="theme-color" content="#0d1030" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="topbar">
+    <div class="wrap topbar-in">
+      <span class="open-status" data-open-status><Icon name="clock" size={16} /> {site.hoursText}</span>
+      <a class="hide-sm" href="/#reviews"><span class="stars" aria-hidden="true">{[1,2,3,4,5].map(() => <Icon name="star" size={14} />)}</span> {site.rating} from {reviewFmt} reviews</a>
+      <span class="tb-phones hide-md">
+        {locations.map((l) => <a href={l.phoneHref}><Icon name="phone" size={15} /> {l.short} {l.phone}</a>)}
+      </span>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="wrap header-in">
+      <a href="/" class="brand" aria-label={`${site.name} home`}>
+        <Image src={logo} alt="" width={128} height={54} loading="eager" />
+        <span class="brand-text"><strong>Middle Country<br />Automotive</strong></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a class="nav-link" href="/#services">Services</a>
+        <a class="nav-link" href="/#reviews">Reviews</a>
+        <a class="nav-link" href="/#locations">Locations</a>
+        <a class:list={['nav-link', { on: active('/shop') }]} href="/shop/">Our Shop</a>
+        <a class="nav-link" href="/#faq">FAQ</a>
+        <div class="nav-calls">
+          {locations.map((l) => <a class="nav-phone" href={l.phoneHref}><Icon name="phone" size={16} /> <span><small>{l.short}</small>{l.phone}</span></a>)}
+        </div>
+        <a class="btn btn-primary nav-cta" href="/quote/">Get a Quote</a>
+      </nav>
+      <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><Icon name="menu" size={28} /></button>
+    </div>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer class="site-footer">
+    <div class="wrap foot-grid">
+      <div>
+        <a href="/" class="brand brand-foot"><span class="foot-logo"><Image src={logo} alt="" width={120} height={51} /></span></a>
+        <p>Locally owned auto repair on Middle Country Road since {site.founded}. Foreign and domestic cars, SUVs, vans and trucks. Every repair backed by a {site.warranty} nationwide warranty.</p>
+        <a class="social" href={site.facebook} rel="noopener" target="_blank"><Icon name="facebook" size={18} /> Follow us on Facebook</a>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <ul>{services.slice(0, 8).map((s) => <li><a href={`/quote/?service=${s.slug}`}>{s.name}</a></li>)}</ul>
+      </div>
+      {locations.map((l) => (
+        <div>
+          <h4>{l.short}</h4>
+          <ul class="foot-contact">
+            <li><a href={l.phoneHref}><Icon name="phone" size={16} /> {l.phone}</a></li>
+            <li><a href={l.mapUrl} rel="noopener" target="_blank"><Icon name="pin" size={16} /> <span>{l.street}<br />{l.city}, NY {l.zip}</span></a></li>
+            <li><Icon name="clock" size={16} /> <span>Mon–Fri 8 am – 6 pm<br />Sat 8 am – 2 pm · Sun closed</span></li>
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div class="wrap foot-bottom">
+      <span>© {new Date().getFullYear()} {site.name}. All rights reserved.</span>
+      <span>ASE-certified technicians · NYS inspection station · BBB A+</span>
+    </div>
+  </footer>
+
+  {!hideQuoteBar && (
+    <div class="quote-bar" aria-label="Quick contact">
+      <div class="qb-calls" id="qb-calls" hidden>
+        {locations.map((l) => <a href={l.phoneHref}><Icon name="phone" size={18} /> <span><strong>{l.short}</strong> {l.phone}</span></a>)}
+      </div>
+      <button class="qb-call" aria-expanded="false" aria-controls="qb-calls"><Icon name="phone" size={20} /> Call</button>
+      <a href="/quote/" class="qb-quote">Get a Quote <Icon name="arrow" size={20} /></a>
+    </div>
+  )}
+
+  <script>
+    // Mobile menu
+    const btn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
+    const nav = document.getElementById('nav')!;
+    const closeNav = () => { nav.classList.remove('open'); document.body.classList.remove('menu-open'); btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+      document.body.classList.toggle('menu-open', open);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
+    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeNav));
+
+    // Phone bar: "Call" opens a choice of shop
+    const qb = document.querySelector<HTMLButtonElement>('.qb-call');
+    const calls = document.getElementById('qb-calls');
+    qb?.addEventListener('click', () => { const open = calls!.hidden; calls!.hidden = !open; qb.setAttribute('aria-expanded', String(open)); });
+
+    // "Open now" status in New York time. Both shops: Mon–Fri 8–6, Sat 8–2, Sun closed.
+    const el = document.querySelector('[data-open-status]');
+    if (el) {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+      const day = parts.find((p) => p.type === 'weekday')!.value; const h = Number(parts.find((p) => p.type === 'hour')!.value);
+      const close = day === 'Sun' ? 0 : day === 'Sat' ? 14 : 18;
+      const open = h >= 8 && h < close;
+      const next = day === 'Sat' && h >= 14 ? 'Monday 8 am' : day === 'Sun' ? 'Monday 8 am' : h < 8 ? '8 am' : day === 'Fri' ? 'Saturday 8 am' : 'tomorrow 8 am';
+      el.innerHTML = `<i class="dot ${open ? 'on' : ''}"></i> ${open ? `Both shops open now · until ${close === 14 ? '2' : '6'} pm` : `Closed now · opens ${next}`}`;
+    }
+
+    // Reveal on scroll
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach((n) => io.observe(n));
+  </script>
+</body>
+</html>
+
+<style is:global>
+  .skip { position: absolute; left: -999px; top: 0; background: var(--yellow); color: var(--ink); padding: 10px 16px; z-index: 100; }
+  .skip:focus { left: 10px; top: 10px; }
+  .topbar { background: var(--ink); color: #c9cce0; font-size: 0.88rem; }
+  .topbar-in { display: flex; gap: 26px; padding: 8px 0; align-items: center; }
+  .topbar-in > * { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+  .topbar-in a:hover { color: #fff; }
+  .tb-phones { margin-left: auto; gap: 22px; }
+  .tb-phones a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 600; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #8a8ea8; display: inline-block; }
+  .dot.on { background: #3ad07a; box-shadow: 0 0 0 4px rgba(58, 208, 122, .2); }
+
+  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .97); border-bottom: 1px solid var(--line); backdrop-filter: saturate(1.4) blur(6px); }
+  .header-in { display: flex; align-items: center; gap: 18px; min-height: 80px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand-text strong { font-family: var(--display); font-size: 1.15rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; line-height: 1; color: var(--brand); display: block; border-left: 2px solid var(--line); padding-left: 12px; }
+  .nav { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+  .nav-link { font: 600 1rem var(--body); color: var(--ink); text-decoration: none; padding: 10px 11px; border-radius: 8px; }
+  .nav-link:hover, .nav-link.on { color: var(--brand); background: var(--brand-soft); }
+  .nav-calls { display: none; }
+  .nav-cta { padding: 13px 22px; font-size: 1.12rem; margin-left: 8px; }
+  .menu-btn { display: none; margin-left: auto; background: none; border: 0; padding: 8px; cursor: pointer; color: var(--ink); }
+
+  @media (max-width: 1060px) {
+    .menu-btn { display: block; position: relative; z-index: 70; }
+    .nav { position: fixed; inset: 0 0 0 auto; width: min(360px, 88vw); background: var(--paper); flex-direction: column; align-items: stretch; padding: 90px 22px 120px; box-shadow: -20px 0 50px rgba(0,0,0,.25); transform: translateX(105%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s; overflow-y: auto; z-index: 60; gap: 0; }
+    .nav.open { transform: none; visibility: visible; transition: transform .25s ease; }
+    body.menu-open { overflow: hidden; }
+    .nav-link { font-size: 1.15rem; padding: 14px 8px; border-bottom: 1px solid var(--line); border-radius: 0; }
+    .nav-calls { display: grid; gap: 8px; margin: 18px 0 8px; }
+    .nav-phone { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; padding: 12px 14px; border: 2px solid var(--line); border-radius: 10px; }
+    .nav-phone small { display: block; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+    .nav-phone svg { color: var(--brand); }
+    .nav-cta { margin: 8px 0 0; }
+  }
+  @media (max-width: 900px) { .hide-md { display: none !important; } }
+  @media (max-width: 720px) {
+    .hide-sm { display: none !important; }
+    .topbar-in { justify-content: center; }
+    .header-in { min-height: 68px; }
+    .brand img { width: 104px; height: auto; }
+    .brand-text { display: none; }
+  }
+
+  .site-footer { background: var(--ink); color: #b9bdd6; padding: 72px 0 28px; font-size: 0.98rem; }
+  .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.1fr 1.1fr; gap: 40px; }
+  .site-footer h4 { color: #fff; font-size: 1.3rem; margin-bottom: 14px; letter-spacing: .06em; }
+  .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .site-footer a { text-decoration: none; }
+  .site-footer a:hover { color: #fff; }
+  .foot-logo { display: inline-block; background: #fff; border-radius: 12px; padding: 10px 14px; margin-bottom: 18px; }
+  .foot-contact li, .foot-contact a { display: flex; gap: 10px; align-items: flex-start; }
+  .foot-contact svg { margin-top: 5px; flex: none; color: var(--yellow); }
+  .social { display: inline-flex; gap: 8px; align-items: center; color: #fff; font-weight: 600; }
+  .foot-bottom { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-top: 1px solid #262a52; margin-top: 48px; padding-top: 22px; font-size: .88rem; color: #868aa6; }
+  @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .foot-grid { grid-template-columns: 1fr; } }
+
+  .quote-bar { display: none; }
+  @media (max-width: 720px) {
+    body { padding-bottom: 76px; }
+    .quote-bar { display: grid; grid-template-columns: 1fr 1.7fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--ink); padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); gap: 8px; box-shadow: 0 -8px 24px rgba(0,0,0,.25); }
+    .quote-bar > a, .quote-bar > button { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 1.2rem; text-transform: uppercase; letter-spacing: .05em; padding: 13px 8px; border-radius: 10px; color: #fff; background: #262a55; border: 0; cursor: pointer; }
+    .quote-bar .qb-quote { background: var(--yellow); color: var(--ink); }
+    .qb-calls { grid-column: 1 / -1; display: grid; gap: 8px; padding-bottom: 4px; }
+    .qb-calls[hidden] { display: none; }
+    .qb-calls a { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; background: var(--brand); padding: 14px 16px; border-radius: 10px; font-size: 1.05rem; }
+  }
+</style>

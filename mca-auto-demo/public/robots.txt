@@ -1,0 +1,3 @@
+# Demo build: keep it out of search engines until it replaces the live site.
+User-agent: *
+Disallow: /

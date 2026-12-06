@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+const { heading = 'Get your car in, without the runaround.', text = 'Tell us what’s going on in about a minute. A real person from the shop will call you back with a price and a time.' } = Astro.props as { heading?: string; text?: string };
+---
+<section class="band">
+  <div class="wrap band-in">
+    <div>
+      <h2>{heading}</h2>
+      <p>{text}</p>
+    </div>
+    <div class="band-actions">
+      <a class="btn btn-dark" href="/quote/">Get a free quote <Icon name="arrow" /></a>
+      <a class="btn btn-ghost" href="/#locations"><Icon name="phone" /> Call a shop</a>
+    </div>
+  </div>
+</section>
+<style>
+  .band { background: var(--yellow); color: var(--ink); padding: 64px 0; position: relative; overflow: hidden; }
+  .band::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, transparent 0 40px, rgba(13,16,48,.04) 40px 80px); pointer-events: none; }
+  .band-in { position: relative; z-index: 1; display: flex; gap: 40px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .band h2 { margin-bottom: .2em; max-width: 20ch; }
+  .band p { margin: 0; font-size: 1.15rem; max-width: 56ch; }
+  .band-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+</style>
